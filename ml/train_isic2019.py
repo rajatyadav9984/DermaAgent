@@ -222,7 +222,7 @@ def train(epochs=10, batch_size=32, lr=1e-4, num_workers=0, smoke_test=False, ma
                 "classes": CLASSES_8,
                 "class_to_idx": CLASS_TO_IDX
             }, TARGET_CHECKPOINT)
-            print(f"  🔥 Best checkpoint saved to {TARGET_CHECKPOINT.name} (Val Macro-F1: {val_f1:.4f})")
+            print(f"  [BEST] Checkpoint saved to {TARGET_CHECKPOINT.name} (Val Macro-F1: {val_f1:.4f})")
 
     # Verify saved checkpoint reloadability
     verify_checkpoint_reload(TARGET_CHECKPOINT, device)

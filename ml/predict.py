@@ -1,20 +1,7 @@
 """
-DermaAgent - Real Image Inference Engine
-
-Pipeline:
-Image
-  ↓
-Real HAM10000 ResNet18
-  ↓
-Prediction + Top-3
-  ↓
-Confidence
-  ↓
-Entropy / Uncertainty
-  ↓
-Agents
-  ↓
-Grad-CAM availability
+DermaAgent - Image Inference Engine
+Runs ResNet18 prediction, confidence calibration, entropy uncertainty scoring,
+multi-agent orchestration, and Grad-CAM availability checks.
 """
 
 from pathlib import Path

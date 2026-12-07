@@ -43,7 +43,7 @@ def train_multimodal_model():
     best_val_acc = 0.0
 
     print("\n==================================================")
-    print("🚀 Starting Multimodal Fusion Model Training Loop")
+    print("Starting Multimodal Fusion Model Training Loop")
     print("==================================================")
 
     for epoch in range(1, NUM_EPOCHS + 1):

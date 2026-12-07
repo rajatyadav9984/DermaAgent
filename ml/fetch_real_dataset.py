@@ -34,7 +34,7 @@ CLASS_MAP = {
 
 def fetch_and_prepare():
     print("==================================================")
-    print("🚀 Downloading Real Skin Disease Dataset (HuggingFace)")
+    print("Downloading Real Skin Disease Dataset (HuggingFace)")
     print("==================================================")
 
     try:

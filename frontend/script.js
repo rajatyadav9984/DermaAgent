@@ -258,7 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const timestamp = Date.now();
             const capturedFile = new File([blob], `live_skin_lesion_${timestamp}.jpg`, { type: 'image/jpeg' });
             stopLiveCamera();
-            handleFileSelect(capturedFile, '📸 Live Camera Photo');
+            handleFileSelect(capturedFile, 'Live Camera Photo');
         }, 'image/jpeg', 0.95);
     }
 
@@ -312,7 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
         uploadArea.addEventListener('drop', (e) => {
             const files = e.dataTransfer.files;
             if (files && files.length > 0) {
-                handleFileSelect(files[0], '📁 Dropped Image');
+                handleFileSelect(files[0], 'Dropped Image');
             }
         });
     }
@@ -321,7 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (imageInput) {
         imageInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files.length > 0) {
-                handleFileSelect(e.target.files[0], '📁 Device File: ' + e.target.files[0].name);
+                handleFileSelect(e.target.files[0], 'Device File: ' + e.target.files[0].name);
             }
         });
     }
@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cameraInput) {
         cameraInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files.length > 0) {
-                handleFileSelect(e.target.files[0], '📷 Camera Photo: ' + e.target.files[0].name);
+                handleFileSelect(e.target.files[0], 'Camera Photo: ' + e.target.files[0].name);
             }
         });
     }
@@ -348,7 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Update preview source tag & file info
         if (previewSourceTag) {
-            previewSourceTag.textContent = sourceLabel || ('📁 File: ' + (file.name || 'skin_image.jpg'));
+            previewSourceTag.textContent = sourceLabel || ('File: ' + (file.name || 'skin_image.jpg'));
             if (sourceLabel && sourceLabel.includes('Live Camera')) {
                 previewSourceTag.style.background = 'rgba(85, 224, 193, 0.15)';
                 previewSourceTag.style.borderColor = 'rgba(85, 224, 193, 0.4)';
@@ -416,12 +416,12 @@ document.addEventListener('DOMContentLoaded', () => {
             formData.append('image', fileToUpload);
             checkedSymptoms.forEach(sym => formData.append('symptoms', sym));
 
-            const selectedModel = (modelSelect && modelSelect.value) ? modelSelect.value : 'isic2019';
+            const selectedModel = (modelSelect && modelSelect.value) ? modelSelect.value : 'ham10000';
             formData.append('model_type', selectedModel);
 
             // Loading state
             const originalBtnHTML = analyzeBtn.innerHTML;
-            analyzeBtn.innerHTML = `<span>Analyzing Skin Image & Symptoms...</span><span class="spinner">⏳</span>`;
+            analyzeBtn.innerHTML = `<span>Analyzing Skin Image &amp; Symptoms...</span><span class="spinner">...</span>`;
             analyzeBtn.disabled = true;
 
             try {
@@ -460,8 +460,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Active Model Badge
         if (activeModelBadge) {
             const mLabel = data.model_type === 'isic2019' 
-                ? 'ISIC 2019 ResNet18 (8 Target Classes)' 
-                : 'HAM10000 ResNet18 (7 Classes Baseline)';
+                ? 'ISIC 2019 ResNet18 (8 Target Classes - Experimental)' 
+                : 'HAM10000 ResNet18 (7 Classes - High Accuracy)';
             activeModelBadge.textContent = mLabel;
         }
 
@@ -539,9 +539,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const iq = data.image_quality;
             qualityContainer.style.display = 'flex';
             const statusColor = iq.is_acceptable ? 'var(--success)' : 'var(--danger)';
-            const statusIcon = iq.is_acceptable ? '✓' : '⚠️';
+            const statusIcon = iq.is_acceptable ? 'OK' : '!';
             const reuploadNote = iq.reupload_recommended 
-                ? `<div style="width:100%; color:var(--danger); font-size:13px; margin-top:6px; font-weight:600;">⚠️ ${iq.advisory}</div>`
+                ? `<div style="width:100%; color:var(--danger); font-size:13px; margin-top:6px; font-weight:600;">Notice: ${iq.advisory}</div>`
                 : `<div style="width:100%; color:var(--text-secondary); font-size:13px; margin-top:4px;">${iq.advisory}</div>`;
 
             qualityContainer.innerHTML = `
@@ -610,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="badge-tag ${impBadge}" style="font-size:10px;">${q.importance} Priority</span>
                     </div>
                     <div class="question-text">${q.question}</div>
-                    <div class="question-rationale">💡 Clinical purpose: ${q.rationale}</div>
+                    <div class="question-rationale">Clinical purpose: ${q.rationale}</div>
                 `;
                 questionsContainer.appendChild(qDiv);
             });

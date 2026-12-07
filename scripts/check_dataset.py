@@ -58,7 +58,7 @@ def run_validation():
         if "ZIP" in name and exists:
             sz = f"{p.stat().st_size / (1024**3):.2f} GB"
         print(f"  - {name}: {'FOUND' if exists else 'MISSING'} ({sz})")
-        report_lines.append(f"| {name} | `{p.name}` | {'✅ Yes' if exists else '❌ No'} | {sz} |\n")
+        report_lines.append(f"| {name} | `{p.name}` | {'Yes' if exists else 'No'} | {sz} |\n")
 
     if not all(files_status.values()):
         print("[ERROR] Required dataset files are missing!")
@@ -145,7 +145,7 @@ def run_validation():
     report_lines.append(f"- **Images in Ground Truth**: {len(gt_ids)}\n")
     report_lines.append(f"- **Missing in ZIP**: {len(missing_in_zip)}\n")
     report_lines.append(f"- **Missing in Metadata**: {len(missing_in_meta)}\n")
-    report_lines.append(f"- **Integrity Status**: {'✅ 100% ID Match (25,331 images match exactly)' if len(missing_in_zip) == 0 else '⚠️ Mismatched IDs'}\n\n")
+    report_lines.append(f"- **Integrity Status**: {'PASS - 100% ID Match (25,331 images match exactly)' if len(missing_in_zip) == 0 else 'WARNING - Mismatched IDs'}\n\n")
 
     # 5. Overlap with Existing HAM10000 Dataset
     print("\n[Step 5/6] Checking overlap with HAM10000 dataset...")

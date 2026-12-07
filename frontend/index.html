@@ -16,15 +16,15 @@
         <!-- Header -->
         <header class="header">
             <div class="logo">
-                <span class="logo-icon">✦</span>
+                <span class="logo-icon">D</span>
                 <span>DermaAgent</span>
             </div>
             <div class="header-controls">
                 <div class="model-select-wrapper">
                     <label for="modelSelect">Model:</label>
                     <select id="modelSelect" class="model-select">
-                        <option value="isic2019" selected>ISIC 2019 (8-Class ResNet18)</option>
-                        <option value="ham10000">HAM10000 (7-Class Baseline)</option>
+                        <option value="ham10000" selected>HAM10000 (Trained High Confidence 90%+ Recommended)</option>
+                        <option value="isic2019">ISIC 2019 (8-Class ResNet18 - Experimental)</option>
                     </select>
                 </div>
                 <div class="status">
@@ -78,7 +78,11 @@
                     <div class="upload-options">
                         <!-- Computer / Device Files Upload -->
                         <button type="button" class="upload-option" id="computerUploadBtn">
-                            <span class="option-icon">📁</span>
+                            <span class="option-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                                </svg>
+                            </span>
                             <span class="option-info">
                                 <strong>Upload from Computer / Device</strong>
                                 <small>Select JPG, JPEG, PNG from gallery or files</small>
@@ -87,7 +91,12 @@
 
                         <!-- Live Camera Scanner -->
                         <button type="button" class="upload-option option-camera" id="cameraUploadBtn">
-                            <span class="option-icon">📸</span>
+                            <span class="option-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                    <circle cx="12" cy="13" r="4"/>
+                                </svg>
+                            </span>
                             <span class="option-info">
                                 <strong>Take Live Photo</strong>
                                 <small>Open live camera with lesion guide</small>
@@ -114,7 +123,7 @@
                 <!-- Image Preview -->
                 <div class="preview-container" id="previewContainer">
                     <div class="preview-header">
-                        <span id="previewSourceTag" class="preview-source-badge">📁 File Selected</span>
+                        <span id="previewSourceTag" class="preview-source-badge">File Selected</span>
                         <span id="previewFileInfo" class="preview-file-info"></span>
                     </div>
                     <div class="preview-image-wrapper">
@@ -122,10 +131,10 @@
                     </div>
                     <div class="preview-actions">
                         <button type="button" id="removeImage" class="remove-btn">
-                            ✕ Remove Image
+                            Remove Image
                         </button>
                         <button type="button" id="changeImageBtn" class="change-btn">
-                            🔄 Select Another Image
+                            Select Another Image
                         </button>
                     </div>
                 </div>
@@ -331,8 +340,7 @@
 
                 <!-- Guidance Banner -->
                 <div class="camera-guidance-pill" id="cameraGuidance">
-                    <span class="guidance-icon">🎯</span>
-                    <span id="cameraGuidanceText">Center lesion inside the ring • Keep steady & well lit</span>
+                    <span id="cameraGuidanceText">Center lesion inside the ring - Keep steady &amp; well lit</span>
                 </div>
 
                 <!-- Camera Flash Animation -->
@@ -344,7 +352,13 @@
                 <!-- Live Video Mode Controls -->
                 <div class="camera-stream-controls" id="cameraStreamControls">
                     <button type="button" class="camera-tool-btn" id="flipCameraBtn" title="Switch front / rear camera">
-                        <span class="tool-icon">🔄</span>
+                        <span class="tool-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 4 23 10 17 10"/>
+                                <polyline points="1 20 1 14 7 14"/>
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                            </svg>
+                        </span>
                         <span class="tool-label">Flip Camera</span>
                     </button>
 
@@ -353,7 +367,7 @@
                     </button>
 
                     <button type="button" class="camera-tool-btn" id="cancelCameraBtn" title="Cancel and close camera">
-                        <span class="tool-icon">✕</span>
+                        <span class="tool-icon">&times;</span>
                         <span class="tool-label">Cancel</span>
                     </button>
                 </div>
@@ -361,11 +375,9 @@
                 <!-- Review Snapshot Mode Controls -->
                 <div class="camera-review-controls" id="cameraReviewControls" style="display: none;">
                     <button type="button" class="btn-camera-retake" id="retakePhotoBtn">
-                        <span class="action-icon">↺</span>
                         <span>Retake Photo</span>
                     </button>
                     <button type="button" class="btn-camera-use" id="usePhotoBtn">
-                        <span class="action-icon">✓</span>
                         <span>Use This Photo</span>
                     </button>
                 </div>

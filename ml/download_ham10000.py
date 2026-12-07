@@ -34,7 +34,7 @@ def organize_ham10000():
     metadata_path = DATA_RAW_DIR / "HAM10000_metadata.csv"
     if not metadata_path.exists():
         print("==================================================")
-        print("⚠️ HAM10000_metadata.csv not found in data_raw/HAM10000/")
+        print("[WARNING] HAM10000_metadata.csv not found in data_raw/HAM10000/")
         print("==================================================")
         print("Download Options:")
         print("1. Kaggle CLI Command:")
@@ -45,7 +45,7 @@ def organize_ham10000():
         return False
 
     print("==================================================")
-    print("🚀 Organizing HAM10000 Dataset with Patient-Level Split")
+    print("Organizing HAM10000 Dataset with Patient-Level Split")
     print("==================================================")
 
     df = pd.read_csv(metadata_path)
