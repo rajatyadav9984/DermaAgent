@@ -1,23 +1,23 @@
 """
-DermaAgent - AI Clinical Multi-Agent Framework
+DermaAgent - Multi-Agent Clinical Decision Support Framework
 """
 
 from agents.image_quality_agent import ImageQualityAgent
-from agents.prediction_agent import PredictionAgent
-from agents.reliability_agent import ReliabilityAgent
-from agents.explainability_agent import ExplainabilityAgent
-from agents.risk_assessment_agent import RiskAssessmentAgent
+from agents.disease_screening_agent import DiseaseScreeningAgent
+from agents.symptom_agent import SymptomAgent
+from agents.uncertainty_agent import UncertaintyAgent
 from agents.question_agent import QuestionAgent
-from agents.skin_analysis_agent import SkinAnalysisAgent
+from agents.risk_agent import RiskAgent
+from agents.explanation_agent import ExplanationAgent
 from agents.orchestrator import DermaOrchestrator
 
 __all__ = [
     "ImageQualityAgent",
-    "PredictionAgent",
-    "ReliabilityAgent",
-    "ExplainabilityAgent",
-    "RiskAssessmentAgent",
+    "DiseaseScreeningAgent",
+    "SymptomAgent",
+    "UncertaintyAgent",
     "QuestionAgent",
-    "SkinAnalysisAgent",
-    "DermaOrchestrator"
+    "RiskAgent",
+    "ExplanationAgent",
+    "DermaOrchestrator",
 ]

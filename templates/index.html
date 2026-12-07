@@ -5,12 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DermaAgent | AI Skin Analysis</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
 
-    <!-- Main Application Container -->
     <div class="app-container">
 
         <!-- Header -->
@@ -20,11 +19,12 @@
                 <span>DermaAgent</span>
             </div>
             <div class="header-controls">
+                <a href="/about" style="color:var(--text-secondary); text-decoration:none; font-size:13.5px; font-weight:600; margin-right:8px;">About</a>
                 <div class="model-select-wrapper">
                     <label for="modelSelect">Model:</label>
                     <select id="modelSelect" class="model-select">
-                        <option value="ham10000" selected>HAM10000 (Trained High Confidence 90%+ Recommended)</option>
-                        <option value="isic2019">ISIC 2019 (8-Class ResNet18 - Experimental)</option>
+                        <option value="ham10000" selected>HAM10000 (7-Class ResNet18)</option>
+                        <option value="isic2019">ISIC 2019 (8-Class ResNet18)</option>
                     </select>
                 </div>
                 <div class="status">
@@ -34,33 +34,29 @@
             </div>
         </header>
 
-
         <!-- Hero Section -->
         <section class="hero">
-            <p class="eyebrow">AI-POWERED SKIN DISEASE SCREENING</p>
+            <p class="eyebrow">UNCERTAINTY-AWARE MULTIMODAL SKIN SCREENING</p>
             <h1>
                 Intelligent Skin Disease
                 <span>Analysis</span>
             </h1>
             <p class="hero-description">
-                Upload a skin image and provide symptoms to generate
-                an AI-assisted multimodal analysis.
+                Upload a skin image and provide symptom context to run multi-agent screening,
+                RAG-backed explanations, uncertainty checks, and Grad-CAM visualization.
             </p>
         </section>
-
 
         <!-- Analysis Section -->
         <main class="analysis-grid">
 
-            <!-- Left Side -->
+            <!-- Left Side: Image Input -->
             <section class="card">
                 <h2>Skin Image</h2>
                 <p class="section-description">
                     Upload a clear image of the affected skin area.
                 </p>
 
-
-                <!-- Upload Area -->
                 <div class="upload-area" id="uploadArea">
                     <div class="upload-icon">
                         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -74,9 +70,7 @@
                         Choose how you want to provide your skin image
                     </p>
 
-                    <!-- Upload Options -->
                     <div class="upload-options">
-                        <!-- Computer / Device Files Upload -->
                         <button type="button" class="upload-option" id="computerUploadBtn">
                             <span class="option-icon">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -89,7 +83,6 @@
                             </span>
                         </button>
 
-                        <!-- Live Camera Scanner -->
                         <button type="button" class="upload-option option-camera" id="cameraUploadBtn">
                             <span class="option-icon">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -112,13 +105,9 @@
                         Supports: JPG, JPEG, PNG, WEBP
                     </span>
 
-                    <!-- Computer / Device File Input (Uses explicit extensions so mobile browsers open files directly without prompting camera) -->
                     <input type="file" id="imageInput" accept=".jpg,.jpeg,.png,.webp" hidden>
-
-                    <!-- Camera Fallback Input (Used if WebRTC live camera is unavailable or denied) -->
                     <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
                 </div>
-
 
                 <!-- Image Preview -->
                 <div class="preview-container" id="previewContainer">
@@ -140,12 +129,11 @@
                 </div>
             </section>
 
-
-            <!-- Right Side -->
+            <!-- Right Side: Symptoms & Multimodal Context -->
             <section class="card">
-                <h2>Symptoms</h2>
+                <h2>Symptoms &amp; Context</h2>
                 <p class="section-description">
-                    Select the symptoms associated with the skin condition.
+                    Select symptoms and optionally add duration, body area, or notes.
                 </p>
 
                 <div class="symptoms-grid">
@@ -200,15 +188,44 @@
                     </label>
                 </div>
 
+                <div class="context-fields">
+                    <div class="context-field">
+                        <label for="durationInput">Duration</label>
+                        <select id="durationInput" class="context-input">
+                            <option value="">Select duration (optional)</option>
+                            <option value="Less than 1 month">Less than 1 month</option>
+                            <option value="1 - 6 months">1 - 6 months</option>
+                            <option value="More than 6 months">More than 6 months</option>
+                            <option value="Since birth">Since birth</option>
+                        </select>
+                    </div>
 
-                <!-- Analyze Button -->
+                    <div class="context-field">
+                        <label for="bodyAreaInput">Affected Body Area</label>
+                        <select id="bodyAreaInput" class="context-input">
+                            <option value="">Select body area (optional)</option>
+                            <option value="Face / Scalp">Face / Scalp</option>
+                            <option value="Neck / Chest">Neck / Chest</option>
+                            <option value="Back / Torso">Back / Torso</option>
+                            <option value="Arm / Hand">Arm / Hand</option>
+                            <option value="Leg / Foot">Leg / Foot</option>
+                            <option value="Palm / Sole">Palm / Sole</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="context-field full-width">
+                        <label for="descriptionInput">Optional Description</label>
+                        <textarea id="descriptionInput" class="context-textarea" placeholder="Describe any recent changes, irritation, or history..."></textarea>
+                    </div>
+                </div>
+
                 <button type="button" id="analyzeBtn" class="analyze-btn">
                     <span>Analyze Skin Image</span>
-                    <span>→</span>
+                    <span>&rarr;</span>
                 </button>
             </section>
         </main>
-
 
         <!-- Results Section -->
         <section class="results-section" id="resultsSection">
@@ -216,39 +233,34 @@
                 <div>
                     <p class="eyebrow">ANALYSIS RESULT</p>
                     <h2>AI Screening Report</h2>
-                    <span id="activeModelBadge" class="model-badge">ISIC 2019 ResNet18 (8 Classes)</span>
+                    <span id="activeModelBadge" class="model-badge">HAM10000 ResNet18 (7 Classes)</span>
                 </div>
             </div>
-
 
             <!-- Image Quality Card -->
             <div id="qualityContainer" class="quality-card" style="display:none;"></div>
 
-            <!-- Prediction Cards -->
+            <!-- Prediction & Reliability Cards -->
             <div class="results-grid">
                 <div class="result-card">
-                    <p class="result-label">
-                        Top Prediction
-                    </p>
-                    <h3 id="predictionDisease">
-                        —
-                    </h3>
-                    <p id="predictionConfidence">
-                        Confidence: —
-                    </p>
+                    <p class="result-label">Top Prediction</p>
+                    <h3 id="predictionDisease">&mdash;</h3>
+                    <p id="predictionConfidence">Confidence: &mdash;</p>
+                    <p id="multimodalAlignment" style="margin-top:6px; font-size:12.5px; color:var(--text-secondary);"></p>
                 </div>
 
                 <div class="result-card">
-                    <p class="result-label">
-                        Reliability
-                    </p>
-                    <h3 id="uncertaintyLevel">
-                        —
-                    </h3>
-                    <p id="reliabilityAdvisory">
-                        —
-                    </p>
+                    <p class="result-label">Reliability &amp; Uncertainty</p>
+                    <h3 id="uncertaintyLevel">&mdash;</h3>
+                    <p id="reliabilityAdvisory">&mdash;</p>
                 </div>
+            </div>
+
+            <!-- Plain-Language Screening Summary (ExplanationAgent) -->
+            <div class="card" id="explanationCard">
+                <h2>Screening Explanation</h2>
+                <div id="explanationSummary" class="explanation-summary-box"></div>
+                <p id="explanationLimitations" class="explanation-limitations"></p>
             </div>
 
             <!-- Clinical Screening Priority & Risk Assessment -->
@@ -257,18 +269,26 @@
                 <div id="riskContainer"></div>
             </div>
 
+            <!-- Retrieved Medical Knowledge (RAG) -->
+            <div class="card" id="ragCard">
+                <h2>Retrieved Reference Knowledge (RAG)</h2>
+                <p class="section-description">
+                    Relevant passages retrieved from the curated dermatology knowledge base to support this screening report.
+                </p>
+                <div id="ragContainer"></div>
+            </div>
+
             <!-- Top 3 -->
             <div class="card">
                 <h2>Top-3 Predictions</h2>
                 <div id="top3Container"></div>
             </div>
 
-            <!-- Explainability -->
+            <!-- Explainability (Grad-CAM) -->
             <div class="card">
-                <h2>Explainable AI</h2>
+                <h2>Explainable AI (Grad-CAM)</h2>
                 <p class="section-description">
-                    Grad-CAM visualization showing the image regions
-                    that contributed to the model prediction.
+                    Grad-CAM visualization showing the image regions that contributed to the model prediction.
                 </p>
 
                 <div class="gradcam-container">
@@ -276,36 +296,50 @@
                 </div>
             </div>
 
-            <!-- Doctor Consultation Follow-up Questions -->
+            <!-- Interactive Follow-up Questions (QuestionAgent) -->
             <div class="card" id="questionsCard">
-                <h2>Clinical History & Consultation Questions</h2>
+                <h2>Adaptive Follow-up Questions</h2>
                 <p class="section-description" id="questionsSummaryPrompt">
-                    Targeted questions identified by the AI agent to discuss with your doctor or dermatologist.
+                    Targeted questions identified to refine screening context or share with your dermatologist.
                 </p>
                 <div id="questionsContainer"></div>
+                <div class="followup-actions" id="followupActions" style="display:none;">
+                    <button type="button" id="submitFollowupBtn" class="followup-submit-btn">
+                        Update Screening with Follow-up Answers
+                    </button>
+                </div>
             </div>
         </section>
 
+        <!-- Screening History (MongoDB / Local Persistence) -->
+        <section class="card history-section" id="historySection">
+            <div class="history-header">
+                <div>
+                    <h2>Recent Screening History</h2>
+                    <p class="section-description" id="historyStorageInfo" style="margin-bottom:0;">
+                        Loading saved screening records...
+                    </p>
+                </div>
+                <button type="button" id="refreshHistoryBtn" class="change-btn">
+                    Refresh History
+                </button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+        </section>
 
         <!-- Footer -->
         <footer>
-            <p>
-                DermaAgent — AI-assisted skin screening prototype
-            </p>
+            <p>DermaAgent - AI-assisted skin screening prototype</p>
             <p class="disclaimer">
-                This system is a technical research prototype and
-                is not a substitute for professional medical diagnosis.
+                This system is a technical research prototype and is not a substitute for professional medical diagnosis.
             </p>
         </footer>
 
     </div>
 
-    <!-- ============================================================
-         Live Camera Viewfinder Modal
-         ============================================================ -->
+    <!-- Live Camera Viewfinder Modal -->
     <div class="camera-modal-overlay" id="cameraModal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
         <div class="camera-modal-content">
-            <!-- Modal Header -->
             <div class="camera-modal-header">
                 <div class="camera-title-group">
                     <span class="camera-status-dot"></span>
@@ -314,18 +348,11 @@
                 <button type="button" class="camera-close-btn" id="closeCameraBtn" aria-label="Close camera">&times;</button>
             </div>
 
-            <!-- Viewfinder Area -->
             <div class="camera-viewfinder-container">
-                <!-- Live Video Feed -->
                 <video id="cameraVideo" autoplay playsinline muted></video>
-
-                <!-- Hidden Capture Canvas -->
                 <canvas id="cameraCanvas" style="display: none;"></canvas>
-
-                <!-- Snapshot Image Preview (Used in review mode) -->
                 <img id="cameraSnapshotPreview" class="camera-snapshot-preview" style="display: none;" alt="Captured skin snapshot">
 
-                <!-- Lesion Centering Reticle -->
                 <div class="camera-reticle" id="cameraReticle">
                     <div class="reticle-corner top-left"></div>
                     <div class="reticle-corner top-right"></div>
@@ -338,18 +365,14 @@
                     <div class="reticle-crosshair-v"></div>
                 </div>
 
-                <!-- Guidance Banner -->
                 <div class="camera-guidance-pill" id="cameraGuidance">
                     <span id="cameraGuidanceText">Center lesion inside the ring - Keep steady &amp; well lit</span>
                 </div>
 
-                <!-- Camera Flash Animation -->
                 <div class="camera-flash" id="cameraFlash"></div>
             </div>
 
-            <!-- Modal Controls Toolbar -->
             <div class="camera-controls-bar">
-                <!-- Live Video Mode Controls -->
                 <div class="camera-stream-controls" id="cameraStreamControls">
                     <button type="button" class="camera-tool-btn" id="flipCameraBtn" title="Switch front / rear camera">
                         <span class="tool-icon">
@@ -372,7 +395,6 @@
                     </button>
                 </div>
 
-                <!-- Review Snapshot Mode Controls -->
                 <div class="camera-review-controls" id="cameraReviewControls" style="display: none;">
                     <button type="button" class="btn-camera-retake" id="retakePhotoBtn">
                         <span>Retake Photo</span>
@@ -385,7 +407,7 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="/static/script.js"></script>
 
 </body>
 

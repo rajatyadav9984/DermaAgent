@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | DermaAgent AI Skin Lesion Screening</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">D</span>
+                <span>DermaAgent</span>
+            </div>
+            <div>
+                <a href="/" style="color:var(--text-secondary); text-decoration:none; font-weight:600;">&larr; Back to Screening</a>
+            </div>
+        </header>
+
+        <section class="hero" style="text-align:left; max-width:800px; margin:40px auto;">
+            <p class="eyebrow">ARCHITECTURE &amp; RESEARCH PROTOTYPE</p>
+            <h1>About <span>DermaAgent</span></h1>
+            <p class="hero-description" style="margin-top:16px;">
+                DermaAgent is an uncertainty-aware multimodal agentic framework for preliminary skin disease screening, combining deep learning image analysis, structured symptom processing, RAG knowledge retrieval, Grad-CAM explainability, and screening history storage.
+            </p>
+
+            <div class="card" style="margin-top:30px;">
+                <h2>Core Machine Learning Models</h2>
+                <ul style="color:var(--text-secondary); line-height:1.8; margin-left:20px; margin-top:12px;">
+                    <li><strong>HAM10000 7-Class Model (ResNet18)</strong>: Trained across 7 diagnostic categories (Actinic Keratosis, Basal Cell Carcinoma, Benign Keratosis, Dermatofibroma, Melanoma, Melanocytic Nevi, Vascular Lesion).</li>
+                    <li><strong>ISIC 2019 8-Class Model (ResNet18)</strong>: Incorporates Squamous Cell Carcinoma (SCC) with lesion-level split integrity.</li>
+                </ul>
+            </div>
+
+            <div class="card" style="margin-top:24px;">
+                <h2>Multi-Agent &amp; RAG Pipeline</h2>
+                <ul style="color:var(--text-secondary); line-height:1.8; margin-left:20px; margin-top:12px;">
+                    <li><strong>Image Quality &amp; Symptom Agents</strong>: Verify image clarity and normalize symptom/context descriptions.</li>
+                    <li><strong>Uncertainty &amp; Question Agents</strong>: Measure Shannon entropy and top-2 margin to trigger follow-up questions when evidence is ambiguous.</li>
+                    <li><strong>RAG Retriever &amp; Explanation Agent</strong>: Retrieve source-traced passages from the curated knowledge base alongside Grad-CAM heatmaps.</li>
+                </ul>
+            </div>
+
+            <div class="card" style="margin-top:24px; border-color:rgba(239, 68, 68, 0.3);">
+                <h2 style="color:#ef4444;">Medical &amp; Legal Disclaimer</h2>
+                <p class="section-description" style="line-height:1.7;">
+                    DermaAgent is strictly an educational and technical research prototype. It does <strong>not</strong> provide a medical diagnosis or treatment plan. Always consult a qualified dermatologist or licensed healthcare professional for clinical evaluation.
+                </p>
+            </div>
+        </section>
+
+        <footer>
+            <p>DermaAgent - AI-assisted skin screening prototype</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,6 +1,6 @@
-# DermaAgent - Skin Lesion Screening System
+# DermaAgent - Uncertainty-Aware Multimodal Agentic Skin Screening
 
-DermaAgent is a skin lesion image classification prototype built with PyTorch, Flask, and a modular multi-agent clinical support pipeline. It provides deep learning inference (HAM10000 7-class and ISIC 2019 8-class ResNet18 models), predictive uncertainty estimation using Shannon entropy, Grad-CAM visual heatmaps, and a web dashboard.
+DermaAgent is an uncertainty-aware multimodal agentic framework for preliminary skin disease screening. It combines deep learning skin lesion classification (HAM10000 7-class and ISIC 2019 8-class ResNet18 models), structured symptom and context processing, multimodal fusion, Shannon entropy and margin-based uncertainty assessment, Retrieval-Augmented Generation (RAG) from a curated dermatology knowledge base, Grad-CAM visual heatmaps, and screening history persistence.
 
 ---
 
@@ -8,77 +8,52 @@ DermaAgent is a skin lesion image classification prototype built with PyTorch, F
 
 ```
 DermaAgent/
-|-- app.py                                # Root entry point for web application
+|-- app.py                                # Flask web application & REST API entry point
 |-- run_dermaagent.bat                    # Windows one-click server launcher
 |-- requirements.txt                      # Python dependencies
 |-- README.md                             # Project documentation
 |-- .env.example                          # Environment variables template
 |-- .gitignore                            # Git exclusion rules
 |
-|-- agents/                               # Multi-agent clinical decision support layer
+|-- agents/                               # Multi-agent screening pipeline
 |   |-- __init__.py
-|   |-- orchestrator.py                   # Central agent coordinator
-|   |-- image_quality_agent.py            # Blurriness, lighting & quality validation
-|   |-- prediction_agent.py               # Formats disease class & top-k confidence
-|   |-- reliability_agent.py              # Evaluates entropy & reliability advisory
-|   |-- explainability_agent.py           # Grad-CAM visual heatmap linking
-|   |-- risk_assessment_agent.py          # Screening triage priority & urgency
-|   |-- question_agent.py                 # Clinical follow-up question generator
-|   `-- skin_analysis_agent.py            # High-level analysis wrapper
+|   |-- orchestrator.py                   # Central shared-state orchestrator
+|   |-- image_quality_agent.py            # Blur, brightness, contrast & resolution checks
+|   |-- disease_screening_agent.py        # ResNet18 inference & multimodal fusion
+|   |-- symptom_agent.py                  # Synonym normalization, duration, body area & text parsing
+|   |-- uncertainty_agent.py              # Shannon entropy & top-2 margin ambiguity check
+|   |-- question_agent.py                 # Adaptive follow-up question generator
+|   |-- risk_agent.py                     # Screening priority assessment (Low / Moderate / High)
+|   `-- explanation_agent.py              # Synthesizes prediction, RAG passages & Grad-CAM summary
 |
-|-- backend/                              # Flask REST API
+|-- model/                                # Trained model checkpoints & Grad-CAM outputs
+|   |-- skin_model.pth                    # Default 7-class HAM10000 ResNet18 checkpoint
+|   |-- real_skin_disease_model.pth       # Baseline 7-class checkpoint
+|   |-- isic2019_skin_disease_model.pth   # 8-class ISIC 2019 ResNet18 checkpoint
+|   `-- gradcam/                          # Generated Grad-CAM heatmap overlays
+|
+|-- rag/                                  # Retrieval-Augmented Generation layer
 |   |-- __init__.py
-|   |-- app.py                            # Flask server and browser launcher
-|   |-- routes/
-|   |   |-- __init__.py
-|   |   |-- predict_route.py              # POST /api/predict
-|   |   `-- health_route.py               # GET /api/health
-|   |-- services/
-|   |   |-- __init__.py
-|   |   `-- prediction_service.py         # Cached model manager & inference engine
-|   `-- utils/
-|       |-- __init__.py
-|       `-- image_validator.py            # Image integrity, size & format checks
+|   |-- retriever.py                      # TF-IDF vector index & cosine-similarity retriever
+|   `-- documents/                        # Curated dermatology screening reference documents
 |
-|-- frontend/                             # Web User Interface
-|   |-- index.html                        # Main single-page application
+|-- database/                             # Persistence layer
+|   |-- __init__.py
+|   `-- mongodb.py                        # MongoDB screening history store (with JSON fallback)
+|
+|-- templates/                            # Flask Jinja2 HTML templates
+|   |-- index.html                        # Main screening & follow-up interface
+|   `-- about.html                        # Architecture & disclaimer page
+|
+|-- static/                               # Frontend static assets
 |   |-- style.css                         # Application styles
-|   |-- script.js                         # Frontend logic, camera & API client
-|   `-- pages/
-|       `-- about.html                    # Architecture & research info
+|   `-- script.js                         # Camera, upload, API calls, RAG & history client
 |
-|-- ml/                                   # Machine Learning & Computer Vision
-|   |-- dataset_loader.py                 # PyTorch ISIC 2019 Dataset loader
-|   |-- preprocess.py                     # Training & inference image transforms
-|   |-- train_isic2019.py                 # 8-class ResNet18 training pipeline
-|   |-- evaluate_real.py                  # Evaluation script for HAM10000 ResNet18
-|   |-- evaluate_isic2019.py              # Evaluation script for ISIC 2019 ResNet18
-|   |-- predict.py                        # Standalone inference script
-|   |-- gradcam.py                        # PyTorch Grad-CAM heatmap generator
-|   `-- uncertainty.py                    # Shannon entropy & uncertainty scoring
-|
-|-- configs/                              # Configuration files
-|   |-- dataset_config.yaml               # Paths, class taxonomy & split config
-|   `-- model_config.yaml                 # Backbones, hyperparameters & thresholds
-|
-|-- data_raw/                             # Raw datasets (HAM10000 & ISIC 2019)
-|-- dataset_real/                         # HAM10000 train/val/test splits
-|-- model/                                # Saved checkpoints & Grad-CAM outputs
-|-- results/                              # Evaluation metrics & confusion matrices
-|
-|-- tests/                                # Automated Pytest Suite
-|   |-- test_app.py                       # API endpoint & upload validation tests
-|   |-- test_prediction.py                # Prediction service & entropy tests
-|   `-- test_dataset.py                   # Ground truth & split integrity tests
-|
-|-- scripts/                              # Dataset & training helper scripts
-|   |-- check_dataset.py                  # Dataset validation & overlap checker
-|   |-- prepare_isic2019.py               # Lesion grouping & split generator
-|   |-- prepare_isic2019_3way.py          # 3-way leakage-free split generator
-|   `-- run_training.ps1                  # PowerShell training launcher
-|
-|-- uploads/                              # Temporary uploaded images
-`-- logs/                                 # Execution logs
+|-- uploads/                              # Uploaded skin images
+|-- ml/                                   # Training, evaluation, Grad-CAM & uncertainty utilities
+|-- configs/                              # YAML configurations
+|-- scripts/                              # Dataset validation & split scripts
+`-- tests/                                # Automated Pytest suite
 ```
 
 ---
@@ -95,8 +70,6 @@ DermaAgent/
 | **DF** / `df` | Dermatofibroma | Benign | Yes | Yes |
 | **VASC** / `vasc` | Vascular Lesion | Benign | Yes | Yes |
 | **SCC** | Squamous Cell Carcinoma | Malignant | No | Yes |
-
-Note: The baseline checkpoint `model/real_skin_disease_model.pth` is kept separate from the ISIC 2019 8-class checkpoint `model/isic2019_skin_disease_model.pth`.
 
 ---
 
@@ -118,41 +91,11 @@ Run either:
 ```powershell
 python app.py
 ```
-or double-click / run the batch launcher:
+or double-click / run:
 ```powershell
 .\run_dermaagent.bat
 ```
 The server starts on `http://127.0.0.1:5000/` and opens your default browser automatically.
-
----
-
-## Dataset Preparation, Training & Evaluation
-
-### 1. Leakage-Aware 3-Way Split (Train / Val / Test)
-Partitions the 25,331 ISIC 2019 images into zero-leakage splits grouped by `lesion_id`:
-- Train Split: 20,258 images (`data_raw/ISIC2019/isic2019_train_split.csv`)
-- Validation Split: 2,500 images (`data_raw/ISIC2019/isic2019_val_split.csv`)
-- Test Split: 2,573 images (`data_raw/ISIC2019/isic2019_test_split.csv`)
-
-To regenerate the 3-way split:
-```powershell
-python scripts\prepare_isic2019_3way.py
-```
-
-### 2. ISIC 2019 8-Class Model Training
-```powershell
-python ml\train_isic2019.py --epochs 10 --batch-size 32 --lr 0.0001
-```
-For a fast smoke test:
-```powershell
-python ml\train_isic2019.py --smoke-test --epochs 2 --batch-size 16
-```
-
-### 3. Independent Test Set Evaluation
-```powershell
-python ml\evaluate_isic2019.py
-```
-Outputs are saved under `results/` (`isic2019_test_evaluation_report.md`, confusion matrix image, and JSON metrics).
 
 ---
 

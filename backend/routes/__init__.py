@@ -1,3 +1,0 @@
-"""
-DermaAgent API Routes Package
-"""

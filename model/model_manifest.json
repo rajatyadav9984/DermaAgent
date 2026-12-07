@@ -1,0 +1,98 @@
+[
+  {
+    "filename": "class_weights.pt",
+    "size_mb": 0.0,
+    "format": "PyTorch Binary Checkpoint",
+    "classes": [
+      "akiec",
+      "bcc",
+      "bkl",
+      "df",
+      "mel",
+      "nv",
+      "vasc"
+    ],
+    "tensor_count": 1,
+    "total_parameters": 7
+  },
+  {
+    "filename": "isic2019_class_weights.pt",
+    "size_mb": 0.0,
+    "format": "PyTorch Binary Checkpoint",
+    "classes": [
+      "MEL",
+      "NV",
+      "BCC",
+      "AK",
+      "BKL",
+      "DF",
+      "VASC",
+      "SCC"
+    ],
+    "tensor_count": 1,
+    "total_parameters": 8
+  },
+  {
+    "filename": "isic2019_skin_disease_model.pth",
+    "size_mb": 128.08,
+    "format": "PyTorch Binary Checkpoint",
+    "classes": [
+      "MEL",
+      "NV",
+      "BCC",
+      "AK",
+      "BKL",
+      "DF",
+      "VASC",
+      "SCC"
+    ],
+    "tensor_count": 122,
+    "total_parameters": 11190236
+  },
+  {
+    "filename": "multimodal_skin_disease_model.pth",
+    "size_mb": 128.91,
+    "format": "PyTorch Binary Checkpoint",
+    "tensor_count": 126,
+    "total_parameters": 11261595
+  },
+  {
+    "filename": "real_skin_disease_model.pth",
+    "size_mb": 42.72,
+    "format": "PyTorch Binary Checkpoint",
+    "classes": [
+      "akiec",
+      "bcc",
+      "bkl",
+      "df",
+      "mel",
+      "nv",
+      "vasc"
+    ],
+    "tensor_count": 122,
+    "total_parameters": 11189723
+  },
+  {
+    "filename": "skin_disease_model.pth",
+    "size_mb": 128.07,
+    "format": "PyTorch Binary Checkpoint",
+    "tensor_count": 122,
+    "total_parameters": 11189723
+  },
+  {
+    "filename": "skin_model.pth",
+    "size_mb": 42.72,
+    "format": "PyTorch Binary Checkpoint",
+    "classes": [
+      "akiec",
+      "bcc",
+      "bkl",
+      "df",
+      "mel",
+      "nv",
+      "vasc"
+    ],
+    "tensor_count": 122,
+    "total_parameters": 11189723
+  }
+]

@@ -1,1 +1,0 @@
-# DermaAgent - Backend Utils Package
