@@ -67,14 +67,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const activeModelBadge = document.getElementById('activeModelBadge');
 
     const DISEASE_NAMES = {
-        "MEL": "Melanoma (Malignant)",
-        "NV": "Melanocytic Nevi (Benign Mole)",
-        "BCC": "Basal Cell Carcinoma (Malignant)",
-        "AK": "Actinic Keratosis (Pre-cancerous)",
-        "BKL": "Benign Keratosis (Solar Lentigo / Seborrheic)",
-        "DF": "Dermatofibroma (Benign)",
-        "VASC": "Vascular Lesion (Benign)",
-        "SCC": "Squamous Cell Carcinoma (Malignant)",
         "akiec": "Actinic Keratosis / Bowen's Disease",
         "bcc": "Basal Cell Carcinoma",
         "bkl": "Benign Keratosis",
@@ -85,18 +77,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const DISEASE_CATEGORIES = {
-        "MEL": { name: "Malignant", badgeClass: "badge-malignant" },
-        "BCC": { name: "Malignant", badgeClass: "badge-malignant" },
-        "SCC": { name: "Malignant", badgeClass: "badge-malignant" },
-        "AK": { name: "Pre-cancerous", badgeClass: "badge-precancerous" },
+        "mel": { name: "Malignant", badgeClass: "badge-malignant" },
+        "bcc": { name: "Malignant", badgeClass: "badge-malignant" },
         "akiec": { name: "Pre-cancerous", badgeClass: "badge-precancerous" },
-        "NV": { name: "Benign", badgeClass: "badge-benign" },
         "nv": { name: "Benign", badgeClass: "badge-benign" },
-        "BKL": { name: "Benign", badgeClass: "badge-benign" },
         "bkl": { name: "Benign", badgeClass: "badge-benign" },
-        "DF": { name: "Benign", badgeClass: "badge-benign" },
         "df": { name: "Benign", badgeClass: "badge-benign" },
-        "VASC": { name: "Benign", badgeClass: "badge-benign" },
         "vasc": { name: "Benign", badgeClass: "badge-benign" }
     };
 
@@ -473,16 +459,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const pred = data.prediction;
         const rel = data.reliability;
         const exp = data.explainability;
+        const reuploadRequired = Boolean(data.reupload_required);
+
+        const resultsGrid = document.getElementById('resultsGrid');
+        const riskCard = document.getElementById('riskCard');
+        const top3Card = document.getElementById('top3Card');
+        const gradcamCard = document.getElementById('gradcamCard');
+        const questionsCard = document.getElementById('questionsCard');
+
+        [resultsGrid, riskCard, top3Card, gradcamCard, questionsCard].forEach(el => {
+            if (el) {
+                el.style.display = reuploadRequired ? 'none' : '';
+            }
+        });
 
         if (data.screening_id) {
             lastScreeningId = data.screening_id;
         }
 
         if (activeModelBadge) {
-            const mLabel = data.model_type === 'isic2019'
-                ? 'ISIC 2019 ResNet18 (8 Target Classes)'
+            activeModelBadge.textContent = reuploadRequired
+                ? 'Image Quality Check Failed'
                 : 'HAM10000 ResNet18 (7 Classes)';
-            activeModelBadge.textContent = mLabel;
         }
 
         if (predictionDisease && pred) {
@@ -514,7 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (reliabilityAdvisory && rel) {
-            const marginText = rel.top2_margin !== undefined ? ` (Top-2 margin: ${rel.top2_margin}%)` : '';
+            const marginText = (rel.top2_margin !== undefined && rel.top2_margin !== null) ? ` (Top-2 margin: ${rel.top2_margin}%)` : '';
             reliabilityAdvisory.textContent = `${rel.advisory}${marginText}`;
         }
 

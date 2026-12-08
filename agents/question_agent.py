@@ -107,7 +107,7 @@ class QuestionAgent:
                 "importance": "High",
                 "rationale": "Genetic predisposition and multiple moles increase melanoma screening priority.",
             })
-        elif disease in {"BCC", "SCC", "AK", "AKIEC"}:
+        elif disease in {"BCC", "AKIEC"}:
             questions.append({
                 "id": "q_sun_history",
                 "field": "notes",

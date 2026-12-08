@@ -60,6 +60,7 @@ class DermaOrchestrator:
         description=None,
         followup_answers=None,
         generate_heatmap=True,
+        allow_low_quality=False,
     ):
         """Execute the full multimodal screening workflow with RAG and Grad-CAM."""
         image_path = Path(image_path)
@@ -75,6 +76,65 @@ class DermaOrchestrator:
             description=description,
             followup_answers=followup_answers,
         )
+
+        # Halt forced prediction if image quality is unacceptable
+        if not image_quality.get("is_acceptable", False) and not allow_low_quality:
+            rag_passages = self.rag_retriever.retrieve(
+                query="image quality blurry dark lighting screening limitations",
+                top_k=2,
+            )
+            return {
+                "image_path": str(image_path),
+                "model_type": "ham10000" if model_type == "auto" else model_type,
+                "num_classes": 7,
+                "reupload_required": True,
+                "image_quality": image_quality,
+                "symptom_analysis": symptom_features,
+                "prediction": None,
+                "reliability": {
+                    "agent": self.uncertainty_agent.name,
+                    "entropy": None,
+                    "normalized_score": None,
+                    "top2_margin": None,
+                    "is_ambiguous": True,
+                    "needs_followup": True,
+                    "uncertainty_level": "High",
+                    "advisory": image_quality.get("advisory", "Image quality is insufficient for reliable screening."),
+                },
+                "clinical_questions": {
+                    "agent": self.question_agent.name,
+                    "total_questions": 0,
+                    "questions": [],
+                    "missing_information": ["Clear Skin Photograph"],
+                    "followup_recommended": True,
+                    "summary_prompt": "Please upload a clearer, well-focused skin photograph to continue screening.",
+                },
+                "risk_assessment": {
+                    "agent": self.risk_agent.name,
+                    "priority_level": "Moderate",
+                    "urgency_timeline": "Re-upload Clear Image Required",
+                    "reasoning": image_quality.get("issues", ["Image quality check failed."]),
+                    "recommendation": "Capture a sharp, well-lit close-up photo of the skin area without flash glare or motion blur.",
+                    "alarm_symptoms_flagged": symptom_features.get("alarm_flags", []),
+                    "disclaimer": "Derma Agent is an educational and preliminary skin screening prototype. It does not provide medical diagnoses and is not a substitute for professional medical advice.",
+                },
+                "rag_knowledge": rag_passages,
+                "explainability": {
+                    "agent": self.explanation_agent.name,
+                    "summary": (
+                        "Screening was paused because the uploaded image failed quality checks "
+                        f"({'; '.join(image_quality.get('issues', [])) or 'suboptimal clarity'}). "
+                        "Rather than forcing an unreliable classification, please upload a clearer photograph."
+                    ),
+                    "key_points": image_quality.get("issues", []),
+                    "rag_passages": rag_passages,
+                    "rag_sources": [f"{p['source_file']} ({p['section']})" for p in rag_passages],
+                    "generation_mode": "quality_gate",
+                    "gradcam_available": False,
+                    "gradcam_path": None,
+                    "limitations": "Derma Agent is an educational and preliminary skin screening prototype. It does not provide medical diagnoses and is not a substitute for professional medical advice.",
+                },
+            }
 
         # 3. Disease Screening + Multimodal Fusion
         screening_out = self.disease_screening_agent.process(
@@ -164,6 +224,7 @@ class DermaOrchestrator:
             "image_path": str(image_path),
             "model_type": screening_out["model_type"],
             "num_classes": screening_out["num_classes"],
+            "reupload_required": False,
             "image_quality": image_quality,
             "symptom_analysis": symptom_features,
             "prediction": prediction_summary,

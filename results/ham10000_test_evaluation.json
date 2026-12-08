@@ -1,0 +1,128 @@
+{
+  "model": "skin_model.pth",
+  "evaluation_mode": "4-view TTA (ResNet18 HAM10000)",
+  "test_samples": 1481,
+  "classes": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ],
+  "accuracy": 0.8393,
+  "precision_weighted": 0.8378,
+  "recall_weighted": 0.8393,
+  "f1_weighted": 0.8367,
+  "f1_macro": 0.7041,
+  "per_class": {
+    "akiec": {
+      "precision": 0.4576,
+      "recall": 0.587,
+      "f1-score": 0.5143,
+      "support": 46.0
+    },
+    "bcc": {
+      "precision": 0.6944,
+      "recall": 0.7042,
+      "f1-score": 0.6993,
+      "support": 71.0
+    },
+    "bkl": {
+      "precision": 0.7692,
+      "recall": 0.5952,
+      "f1-score": 0.6711,
+      "support": 168.0
+    },
+    "df": {
+      "precision": 0.7778,
+      "recall": 0.7,
+      "f1-score": 0.7368,
+      "support": 20.0
+    },
+    "mel": {
+      "precision": 0.6129,
+      "recall": 0.5758,
+      "f1-score": 0.5938,
+      "support": 165.0
+    },
+    "nv": {
+      "precision": 0.918,
+      "recall": 0.9486,
+      "f1-score": 0.9331,
+      "support": 992.0
+    },
+    "vasc": {
+      "precision": 0.7273,
+      "recall": 0.8421,
+      "f1-score": 0.7805,
+      "support": 19.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      27,
+      7,
+      6,
+      1,
+      1,
+      4,
+      0
+    ],
+    [
+      6,
+      50,
+      7,
+      2,
+      1,
+      5,
+      0
+    ],
+    [
+      10,
+      4,
+      100,
+      1,
+      27,
+      25,
+      1
+    ],
+    [
+      2,
+      2,
+      0,
+      14,
+      1,
+      1,
+      0
+    ],
+    [
+      10,
+      3,
+      10,
+      0,
+      95,
+      47,
+      0
+    ],
+    [
+      4,
+      5,
+      7,
+      0,
+      30,
+      941,
+      5
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      2,
+      16
+    ]
+  ]
+}

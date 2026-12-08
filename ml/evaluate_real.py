@@ -161,9 +161,25 @@ def evaluate_real_model():
     plt.savefig(out_path_2, dpi=200)
     plt.close()
 
+    import json
+    metrics_out = PROJECT_ROOT / "results" / "ham10000_test_evaluation.json"
+    metrics_payload = {
+        "model": MODEL_PATH.name,
+        "test_samples": int(len(all_labels)),
+        "classes": classes,
+        "accuracy": round(float(accuracy), 4),
+        "precision_weighted": round(float(precision_w), 4),
+        "recall_weighted": round(float(recall_w), 4),
+        "f1_weighted": round(float(f1_w), 4),
+        "f1_macro": round(float(f1_macro), 4),
+        "confusion_matrix": cm.tolist(),
+    }
+    metrics_out.write_text(json.dumps(metrics_payload, indent=2), encoding="utf-8")
+
     print("\n" + "=" * 60)
     print("[SUCCESS] Model evaluation complete!")
     print(f"[SUCCESS] Confusion matrix saved to: {out_path_1}")
+    print(f"[SUCCESS] Metrics saved to: {metrics_out}")
     print("=" * 60)
 
 if __name__ == "__main__":

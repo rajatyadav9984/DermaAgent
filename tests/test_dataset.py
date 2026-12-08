@@ -1,86 +1,70 @@
 """
-DermaAgent - Dataset Validation & Split Integrity Tests
-Validates ISIC 2019 ground truth formats, class dimensions, and split leakage absence.
+DermaAgent - HAM10000 Dataset Validation & Split Integrity Tests
+Validates HAM10000 raw files, 7-class taxonomy, 0-leakage lesion-level splits,
+class weights, and expandable registry consistency.
 """
 
+import json
 from pathlib import Path
-import pytest
 import pandas as pd
+import torch
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-ISIC_DIR = PROJECT_ROOT / "data_raw" / "ISIC2019"
+HAM_DIR = PROJECT_ROOT / "data_raw" / "HAM10000"
+SPLIT_DIR = PROJECT_ROOT / "dataset_real"
+HAM_CLASSES = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]
 
-CLASSES_8 = ["MEL", "NV", "BCC", "AK", "BKL", "DF", "VASC", "SCC"]
 
-def test_isic2019_files_exist():
-    """Verify presence of core ISIC 2019 raw and manifest files."""
-    gt_csv = ISIC_DIR / "ISIC_2019_Training_GroundTruth.csv"
-    meta_csv = ISIC_DIR / "ISIC_2019_Training_Metadata.csv"
-    zip_file = ISIC_DIR / "ISIC_2019_Training_Input.zip"
+def test_ham10000_raw_files_exist():
+    """Verify presence of HAM10000 metadata and image folders."""
+    meta_csv = HAM_DIR / "HAM10000_metadata.csv"
+    part1 = HAM_DIR / "HAM10000_images_part_1"
+    part2 = HAM_DIR / "HAM10000_images_part_2"
 
-    assert gt_csv.exists(), "GroundTruth CSV missing"
-    assert meta_csv.exists(), "Metadata CSV missing"
-    assert zip_file.exists(), "Zip archive missing"
+    assert meta_csv.exists(), "HAM10000_metadata.csv missing"
+    assert part1.exists() and part2.exists(), "HAM10000 image folders missing"
 
-def test_isic2019_groundtruth_classes():
-    """Verify ground truth columns match the 8 official ISIC classes."""
-    gt_csv = ISIC_DIR / "ISIC_2019_Training_GroundTruth.csv"
-    df = pd.read_csv(gt_csv)
-    for col in CLASSES_8:
-        assert col in df.columns, f"Missing class column {col} in ground truth"
-    assert len(df) == 25331, f"Expected 25331 rows, got {len(df)}"
+    df = pd.read_csv(meta_csv)
+    assert len(df) == 10015, f"Expected 10015 rows, got {len(df)}"
+    assert sorted(df["dx"].unique().tolist()) == sorted(HAM_CLASSES)
 
-def test_leakage_aware_three_way_split_integrity():
-    """Verify strict 0-leakage (zero image and group overlap) across Train, Val, and Test splits."""
-    train_manifest = ISIC_DIR / "isic2019_train_split.csv"
-    val_manifest = ISIC_DIR / "isic2019_val_split.csv"
-    test_manifest = ISIC_DIR / "isic2019_test_split.csv"
 
-    assert train_manifest.exists(), "Train manifest missing"
-    assert val_manifest.exists(), "Val manifest missing"
-    assert test_manifest.exists(), "Test manifest missing"
+def test_ham10000_zero_leakage_splits():
+    """Verify 0 image overlap and 0 lesion_id leakage across train, val, and test splits."""
+    meta_csv = HAM_DIR / "HAM10000_metadata.csv"
+    df = pd.read_csv(meta_csv)
+    img_to_lesion = dict(zip(df["image_id"], df["lesion_id"]))
 
-    df_train = pd.read_csv(train_manifest)
-    df_val = pd.read_csv(val_manifest)
-    df_test = pd.read_csv(test_manifest)
-
-    splits = {
-        "train": df_train,
-        "val": df_val,
-        "test": df_test
-    }
-
-    pairs = [("train", "val"), ("train", "test"), ("val", "test")]
-
-    for s1, s2 in pairs:
-        # Check image overlap
-        img_overlap = set(splits[s1]["image"]).intersection(set(splits[s2]["image"]))
-        assert len(img_overlap) == 0, f"Duplicate images found between {s1} and {s2}: {img_overlap}"
-
-        # Check lesion group overlap
-        grp_overlap = set(splits[s1]["group_id"]).intersection(set(splits[s2]["group_id"]))
-        assert len(grp_overlap) == 0, f"Lesion group leakage detected between {s1} and {s2}: {grp_overlap}"
-
-def test_three_way_class_distribution():
-    """Verify all 8 classes are present with non-zero counts across Train, Val, and Test splits."""
+    img_splits = {}
+    lesion_splits = {}
     for split_name in ["train", "val", "test"]:
-        manifest = ISIC_DIR / f"isic2019_{split_name}_split.csv"
-        df = pd.read_csv(manifest)
-        assert len(df) > 0, f"Empty manifest for {split_name}"
-        classes_present = set(df["target_class"].unique())
-        for c in CLASSES_8:
-            assert c in classes_present, f"Class {c} missing in {split_name} split!"
-            count = (df["target_class"] == c).sum()
-            assert count > 0, f"Class {c} has 0 samples in {split_name} split!"
+        split_path = SPLIT_DIR / split_name
+        assert split_path.exists(), f"Missing split {split_name}"
+        classes_present = sorted([d.name for d in split_path.iterdir() if d.is_dir()])
+        assert classes_present == HAM_CLASSES
+        ids = {p.stem for p in split_path.rglob("*.jpg")}
+        assert len(ids) > 0
+        img_splits[split_name] = ids
+        lesion_splits[split_name] = {img_to_lesion.get(i) for i in ids}
 
-def test_isic2019_class_weights():
-    """Verify ISIC 2019 class weights exist and have 8 positive values."""
-    import torch
-    weights_path = PROJECT_ROOT / "model" / "isic2019_class_weights.pt"
-    assert weights_path.exists(), "isic2019_class_weights.pt missing"
-    data = torch.load(weights_path, weights_only=False)
-    assert "classes" in data
-    assert data["classes"] == CLASSES_8
-    assert "weights" in data
-    assert len(data["weights"]) == 8
-    assert (data["weights"] > 0).all()
+    for s1, s2 in [("train", "val"), ("train", "test"), ("val", "test")]:
+        assert len(img_splits[s1] & img_splits[s2]) == 0, f"Image overlap between {s1} and {s2}"
+        assert len(lesion_splits[s1] & lesion_splits[s2]) == 0, f"Lesion leakage between {s1} and {s2}"
+
+
+def test_ham10000_model_and_weights_exist():
+    """Verify HAM10000 checkpoint, class weights, and registry alignment."""
+    weights_path = PROJECT_ROOT / "model" / "class_weights.pt"
+    model_path = PROJECT_ROOT / "model" / "skin_model.pth"
+    registry_path = PROJECT_ROOT / "configs" / "registry.json"
+
+    assert weights_path.exists(), "class_weights.pt missing"
+    assert model_path.exists(), "skin_model.pth missing"
+    assert registry_path.exists(), "configs/registry.json missing"
+
+    w_data = torch.load(weights_path, weights_only=False)
+    assert w_data["classes"] == HAM_CLASSES
+    assert len(w_data["weights"]) == 7
+
+    reg = json.loads(registry_path.read_text(encoding="utf-8"))
+    assert sorted(reg["disease_registry"].keys()) == sorted(HAM_CLASSES)

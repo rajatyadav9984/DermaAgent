@@ -1,6 +1,6 @@
 # DermaAgent - Uncertainty-Aware Multimodal Agentic Skin Screening
 
-DermaAgent is an uncertainty-aware multimodal agentic framework for preliminary skin disease screening. It combines deep learning skin lesion classification (HAM10000 7-class and ISIC 2019 8-class ResNet18 models), structured symptom and context processing, multimodal fusion, Shannon entropy and margin-based uncertainty assessment, Retrieval-Augmented Generation (RAG) from a curated dermatology knowledge base, Grad-CAM visual heatmaps, and screening history persistence.
+DermaAgent is an uncertainty-aware multimodal agentic framework for preliminary skin disease screening on the 7-class HAM10000 dataset. It combines ResNet18 skin lesion classification with 4-view Test-Time Augmentation (TTA), structured symptom and context processing, multimodal fusion, Shannon entropy and margin-based uncertainty estimation, FAISS-backed Retrieval-Augmented Generation (RAG), Grad-CAM visual heatmaps, and screening history persistence.
 
 ---
 
@@ -19,7 +19,7 @@ DermaAgent/
 |   |-- __init__.py
 |   |-- orchestrator.py                   # Central shared-state orchestrator
 |   |-- image_quality_agent.py            # Blur, brightness, contrast & resolution checks
-|   |-- disease_screening_agent.py        # ResNet18 inference & multimodal fusion
+|   |-- disease_screening_agent.py        # Registry-driven HAM10000 ResNet18 + TTA + fusion
 |   |-- symptom_agent.py                  # Synonym normalization, duration, body area & text parsing
 |   |-- uncertainty_agent.py              # Shannon entropy & top-2 margin ambiguity check
 |   |-- question_agent.py                 # Adaptive follow-up question generator
@@ -27,15 +27,14 @@ DermaAgent/
 |   `-- explanation_agent.py              # Synthesizes prediction, RAG passages & Grad-CAM summary
 |
 |-- model/                                # Trained model checkpoints & Grad-CAM outputs
-|   |-- skin_model.pth                    # Default 7-class HAM10000 ResNet18 checkpoint
-|   |-- real_skin_disease_model.pth       # Baseline 7-class checkpoint
-|   |-- isic2019_skin_disease_model.pth   # 8-class ISIC 2019 ResNet18 checkpoint
+|   |-- skin_model.pth                    # Active HAM10000 7-class ResNet18 checkpoint
+|   |-- real_skin_disease_model.pth       # Preserved baseline 7-class checkpoint
 |   `-- gradcam/                          # Generated Grad-CAM heatmap overlays
 |
 |-- rag/                                  # Retrieval-Augmented Generation layer
 |   |-- __init__.py
-|   |-- retriever.py                      # TF-IDF vector index & cosine-similarity retriever
-|   `-- documents/                        # Curated dermatology screening reference documents
+|   |-- retriever.py                      # FAISS IndexFlatIP + dense embedding retriever
+|   `-- documents/                        # Curated HAM10000 dermatology reference documents
 |
 |-- database/                             # Persistence layer
 |   |-- __init__.py
@@ -49,27 +48,29 @@ DermaAgent/
 |   |-- style.css                         # Application styles
 |   `-- script.js                         # Camera, upload, API calls, RAG & history client
 |
-|-- uploads/                              # Uploaded skin images
+|-- configs/                              # Registry & YAML configurations
+|   |-- registry.json                     # Expandable disease & model registry
+|   |-- dataset_config.yaml               # HAM10000 dataset configuration
+|   `-- model_config.yaml                 # Model & inference configuration
+|
+|-- uploads/                              # Token-protected uploaded skin images
 |-- ml/                                   # Training, evaluation, Grad-CAM & uncertainty utilities
-|-- configs/                              # YAML configurations
-|-- scripts/                              # Dataset validation & split scripts
 `-- tests/                                # Automated Pytest suite
 ```
 
 ---
 
-## Disease Taxonomy: HAM10000 vs ISIC 2019
+## HAM10000 Disease Taxonomy (7 Classes)
 
-| Class Code | Condition Name | Category | HAM10000 (7 Classes) | ISIC 2019 (8 Classes) |
-|:---|:---|:---|:---:|:---:|
-| **MEL** / `mel` | Melanoma | Malignant | Yes | Yes |
-| **NV** / `nv` | Melanocytic Nevi (Moles) | Benign | Yes | Yes |
-| **BCC** / `bcc` | Basal Cell Carcinoma | Malignant | Yes | Yes |
-| **AK** / `akiec` | Actinic Keratosis / Bowen's | Pre-cancerous | Yes | Yes |
-| **BKL** / `bkl` | Benign Keratosis | Benign | Yes | Yes |
-| **DF** / `df` | Dermatofibroma | Benign | Yes | Yes |
-| **VASC** / `vasc` | Vascular Lesion | Benign | Yes | Yes |
-| **SCC** | Squamous Cell Carcinoma | Malignant | No | Yes |
+| Class Code | Condition Name | Category |
+|:---|:---|:---|
+| `akiec` | Actinic Keratosis / Bowen's Disease | Pre-cancerous |
+| `bcc` | Basal Cell Carcinoma | Malignant |
+| `bkl` | Benign Keratosis | Benign |
+| `df` | Dermatofibroma | Benign |
+| `mel` | Melanoma | Malignant |
+| `nv` | Melanocytic Nevi (Moles) | Benign |
+| `vasc` | Vascular Lesion | Benign |
 
 ---
 
@@ -81,17 +82,27 @@ cd C:\DermaAgent
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 2. Run Automated Tests
+### 2. Optional Environment Configuration
+Copy `.env.example` to `.env` to configure `SECRET_KEY`, `MONGODB_URI`, or an optional LLM provider (`LLM_PROVIDER=openai|gemini`, `LLM_API_KEY=...`). Without an external API key, `ExplanationAgent` runs in local grounded extractive mode using FAISS-retrieved passages.
+
+### 3. Run Automated Tests
 ```powershell
 pytest -v tests
 ```
 
-### 3. Launch the Web Application
+### 4. Evaluated HAM10000 Model Metrics (`dataset_real/test`, 1,481 images)
+- Accuracy: `83.93%` (up from `77.65%` baseline)
+- Weighted Precision: `83.78%`
+- Weighted Recall: `83.93%`
+- Weighted F1-score: `83.67%`
+- Macro F1-score: `70.41%` (up from `64.09%` baseline)
+
+### 5. Launch the Web Application
 Run either:
 ```powershell
 python app.py
 ```
-or double-click / run:
+or:
 ```powershell
 .\run_dermaagent.bat
 ```
@@ -101,4 +112,4 @@ The server starts on `http://127.0.0.1:5000/` and opens your default browser aut
 
 ## Medical Disclaimer
 
-DermaAgent is an educational and research prototype. It does not provide medical diagnoses or clinical evaluations and is not a substitute for a qualified dermatologist or licensed physician.
+Derma Agent is an educational and preliminary skin screening prototype. It does not provide medical diagnoses and is not a substitute for professional medical advice.

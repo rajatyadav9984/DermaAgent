@@ -29,8 +29,6 @@ CONDITION_SYMPTOM_PROFILES = {
     "MEL": {"change_in_size": 0.9, "change_in_color": 0.9, "bleeding": 0.7, "itching": 0.5, "crusting": 0.5},
     "NV": {"itching": 0.2, "redness": 0.1},
     "BCC": {"bleeding": 0.85, "crusting": 0.8, "scaling": 0.5, "pain": 0.4, "change_in_size": 0.6},
-    "SCC": {"bleeding": 0.85, "crusting": 0.85, "scaling": 0.75, "pain": 0.7, "change_in_size": 0.75},
-    "AK": {"scaling": 0.9, "burning": 0.65, "itching": 0.6, "redness": 0.65, "crusting": 0.5},
     "AKIEC": {"scaling": 0.9, "burning": 0.65, "itching": 0.6, "redness": 0.65, "crusting": 0.5},
     "BKL": {"scaling": 0.6, "itching": 0.4, "swelling": 0.2},
     "DF": {"swelling": 0.5, "itching": 0.4, "pain": 0.35},
@@ -85,9 +83,9 @@ class SymptomAgent:
                 matched = sum(profile.get(s, 0.15) for s in symptom_set)
                 base = min(1.0, matched / max(1.0, len(symptom_set) * 0.85))
 
-            if is_sun_exposed and cond in {"AK", "AKIEC", "BCC", "SCC"}:
+            if is_sun_exposed and cond in {"AKIEC", "BCC"}:
                 base = min(1.0, base + 0.12)
-            if is_recent_change and cond in {"MEL", "SCC", "BCC"}:
+            if is_recent_change and cond in {"MEL", "BCC"}:
                 base = min(1.0, base + 0.10)
             if not symptom_set and cond in {"NV", "BKL", "DF"}:
                 base = min(1.0, base + 0.15)

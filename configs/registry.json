@@ -1,0 +1,56 @@
+{
+  "model_registry": {
+    "ham10000_resnet18": {
+      "architecture": "resnet18",
+      "checkpoint_path": "model/skin_model.pth",
+      "fallback_checkpoint": "model/real_skin_disease_model.pth",
+      "classes": ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"],
+      "image_size": 224,
+      "use_tta": true
+    }
+  },
+  "disease_registry": {
+    "akiec": {
+      "name": "Actinic Keratosis / Bowen's Disease",
+      "category": "Pre-cancerous",
+      "model": "ham10000_resnet18",
+      "knowledge_doc": "actinic_keratosis.md"
+    },
+    "bcc": {
+      "name": "Basal Cell Carcinoma",
+      "category": "Malignant",
+      "model": "ham10000_resnet18",
+      "knowledge_doc": "basal_cell_carcinoma.md"
+    },
+    "bkl": {
+      "name": "Benign Keratosis",
+      "category": "Benign",
+      "model": "ham10000_resnet18",
+      "knowledge_doc": "benign_keratosis.md"
+    },
+    "df": {
+      "name": "Dermatofibroma",
+      "category": "Benign",
+      "model": "ham10000_resnet18",
+      "knowledge_doc": "dermatofibroma.md"
+    },
+    "mel": {
+      "name": "Melanoma",
+      "category": "Malignant",
+      "model": "ham10000_resnet18",
+      "knowledge_doc": "melanoma.md"
+    },
+    "nv": {
+      "name": "Melanocytic Nevi (Mole)",
+      "category": "Benign",
+      "model": "ham10000_resnet18",
+      "knowledge_doc": "melanocytic_nevi.md"
+    },
+    "vasc": {
+      "name": "Vascular Lesion",
+      "category": "Benign",
+      "model": "ham10000_resnet18",
+      "knowledge_doc": "vascular_lesion.md"
+    }
+  }
+}

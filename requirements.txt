@@ -2,9 +2,11 @@ numpy
 pandas
 matplotlib
 scikit-learn
+faiss-cpu
 pillow
 flask
 pymongo
+python-dotenv
 torch
 torchvision
 grad-cam

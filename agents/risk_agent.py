@@ -4,8 +4,8 @@ Assigns project-defined screening priority levels (Low, Moderate, High) from
 predicted category, multimodal symptoms, uncertainty, and image quality.
 """
 
-MALIGNANT_CLASSES = {"MEL", "MELANOMA", "BCC", "SCC"}
-PRECANCEROUS_CLASSES = {"AK", "AKIEC"}
+MALIGNANT_CLASSES = {"MEL", "MELANOMA", "BCC"}
+PRECANCEROUS_CLASSES = {"AKIEC"}
 BENIGN_CLASSES = {"NV", "BKL", "DF", "VASC"}
 ALARM_SYMPTOMS = {"bleeding", "change_in_size", "change_in_color", "crusting"}
 
@@ -130,8 +130,8 @@ class RiskAgent:
             "recommendation": recommendation,
             "alarm_symptoms_flagged": alarm_present,
             "disclaimer": (
-                "DermaAgent is a preliminary screening prototype, not a diagnostic medical device. "
-                "Priority tiers organize cases for review and do not represent a clinical diagnosis."
+                "Derma Agent is an educational and preliminary skin screening prototype. "
+                "It does not provide medical diagnoses and is not a substitute for professional medical advice."
             ),
         }
 

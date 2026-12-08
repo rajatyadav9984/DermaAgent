@@ -24,7 +24,6 @@
                     <label for="modelSelect">Model:</label>
                     <select id="modelSelect" class="model-select">
                         <option value="ham10000" selected>HAM10000 (7-Class ResNet18)</option>
-                        <option value="isic2019">ISIC 2019 (8-Class ResNet18)</option>
                     </select>
                 </div>
                 <div class="status">
@@ -241,7 +240,7 @@
             <div id="qualityContainer" class="quality-card" style="display:none;"></div>
 
             <!-- Prediction & Reliability Cards -->
-            <div class="results-grid">
+            <div class="results-grid" id="resultsGrid">
                 <div class="result-card">
                     <p class="result-label">Top Prediction</p>
                     <h3 id="predictionDisease">&mdash;</h3>
@@ -279,13 +278,13 @@
             </div>
 
             <!-- Top 3 -->
-            <div class="card">
+            <div class="card" id="top3Card">
                 <h2>Top-3 Predictions</h2>
                 <div id="top3Container"></div>
             </div>
 
             <!-- Explainability (Grad-CAM) -->
-            <div class="card">
+            <div class="card" id="gradcamCard">
                 <h2>Explainable AI (Grad-CAM)</h2>
                 <p class="section-description">
                     Grad-CAM visualization showing the image regions that contributed to the model prediction.
@@ -329,9 +328,9 @@
 
         <!-- Footer -->
         <footer>
-            <p>DermaAgent - AI-assisted skin screening prototype</p>
+            <p>DermaAgent - Uncertainty-Aware Multimodal Skin Screening Prototype</p>
             <p class="disclaimer">
-                This system is a technical research prototype and is not a substitute for professional medical diagnosis.
+                Derma Agent is an educational and preliminary skin screening prototype. It does not provide medical diagnoses and is not a substitute for professional medical advice.
             </p>
         </footer>
 

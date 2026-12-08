@@ -84,17 +84,20 @@ class ScreeningDatabase:
     def save_screening(self, record):
         """Persist a screening session and return the saved record summary."""
         screening_id = record.get("screening_id") or f"scr_{uuid.uuid4().hex[:10]}"
+        user_id = record.get("user_id") or f"anon_{uuid.uuid4().hex[:8]}"
         timestamp = record.get("timestamp") or datetime.now(timezone.utc).isoformat()
 
         doc = {
             "screening_id": screening_id,
+            "user_id": user_id,
             "timestamp": timestamp,
+            "image_reference": record.get("image_reference") or record.get("image_filename", ""),
             "image_filename": record.get("image_filename", ""),
+            "model_version": record.get("model_version") or record.get("model_type", "ham10000"),
             "model_type": record.get("model_type", "ham10000"),
             "symptoms": list(record.get("symptoms") or []),
             "duration": record.get("duration", ""),
             "body_area": record.get("body_area", ""),
-            "description": record.get("description", ""),
             "predicted_class": record.get("predicted_class", ""),
             "confidence": float(record.get("confidence", 0.0)),
             "uncertainty_level": record.get("uncertainty_level", ""),

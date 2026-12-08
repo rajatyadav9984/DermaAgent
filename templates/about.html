@@ -26,10 +26,10 @@
             </p>
 
             <div class="card" style="margin-top:30px;">
-                <h2>Core Machine Learning Models</h2>
+                <h2>Core Machine Learning Model</h2>
                 <ul style="color:var(--text-secondary); line-height:1.8; margin-left:20px; margin-top:12px;">
-                    <li><strong>HAM10000 7-Class Model (ResNet18)</strong>: Trained across 7 diagnostic categories (Actinic Keratosis, Basal Cell Carcinoma, Benign Keratosis, Dermatofibroma, Melanoma, Melanocytic Nevi, Vascular Lesion).</li>
-                    <li><strong>ISIC 2019 8-Class Model (ResNet18)</strong>: Incorporates Squamous Cell Carcinoma (SCC) with lesion-level split integrity.</li>
+                    <li><strong>HAM10000 7-Class Model (ResNet18)</strong>: Trained across 7 diagnostic categories (Actinic Keratosis / Bowen's Disease, Basal Cell Carcinoma, Benign Keratosis, Dermatofibroma, Melanoma, Melanocytic Nevi, Vascular Lesion) with lesion-level zero-leakage splits.</li>
+                    <li><strong>Expandable Disease &amp; Model Registry</strong>: Configured declaratively in <code>configs/registry.json</code> so new classes, models, and knowledge sources can be added modularly.</li>
                 </ul>
             </div>
 
