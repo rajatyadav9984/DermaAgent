@@ -172,6 +172,22 @@ def test_predict_valid_image_and_followup_and_history(client):
     f_data = followup_resp.get_json()["data"]
     assert "bleeding" in f_data["symptom_analysis"]["normalized_symptoms"]
 
+    # Test /api/ask RAG Q&A (empty fails with 400; valid question returns grounded answer)
+    bad_qa = client.post("/api/ask", json={"question": "   "})
+    assert bad_qa.status_code == 400
+
+    qa_resp = client.post(
+        "/api/ask",
+        json={
+            "screening_id": payload["screening_id"],
+            "question": "What warning signs should I watch for?",
+        },
+    )
+    assert qa_resp.status_code == 200
+    qa_data = qa_resp.get_json()["data"]
+    assert len(qa_data["answer"]) > 20
+    assert len(qa_data["rag_sources"]) > 0
+
     # Test /api/history
     hist_resp = client.get("/api/history?limit=5")
     assert hist_resp.status_code == 200

@@ -365,6 +365,42 @@ def handle_followup():
         return jsonify({"status": "error", "error": "Could not update screening with follow-up answers."}), 500
 
 
+@app.route("/api/ask", methods=["POST"])
+def handle_rag_question():
+    """Answer additional user questions about the predicted skin condition via RAG."""
+    payload = request.get_json(silent=True) or {}
+    question = str(payload.get("question", "")).strip()
+    screening_id = payload.get("screening_id")
+    disease = str(payload.get("disease", "")).strip() or None
+
+    if not question:
+        return jsonify({"status": "error", "error": "Please enter a question to ask."}), 400
+    if len(question) > 400:
+        return jsonify({"status": "error", "error": "Question is too long (maximum 400 characters)."}), 400
+
+    symptom_context = {}
+    if screening_id:
+        record = get_database().get_screening_by_id(screening_id)
+        if record:
+            disease = disease or record.get("predicted_class")
+            symptom_context = {"normalized_symptoms": record.get("symptoms", [])}
+
+    try:
+        orchestrator = DermaOrchestrator.get_instance()
+        qa_result = orchestrator.answer_question(
+            question=question,
+            disease=disease,
+            symptom_context=symptom_context,
+        )
+        return jsonify({
+            "status": "success",
+            "data": qa_result,
+        }), 200
+    except Exception as err:
+        print(f"[ERROR] RAG Q&A failed: {err}")
+        return jsonify({"status": "error", "error": "Could not generate an answer right now."}), 500
+
+
 @app.route("/api/history", methods=["GET"])
 def get_history():
     """Return recent saved screening records."""

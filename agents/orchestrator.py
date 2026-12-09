@@ -307,3 +307,23 @@ class DermaOrchestrator:
             "rag_knowledge": rag_passages,
             "explainability": explainability,
         }
+
+    def answer_question(self, question, disease=None, symptom_context=None):
+        """Retrieve relevant RAG passages and answer a user follow-up question about a condition."""
+        question_clean = str(question or "").strip()
+        symptom_context = symptom_context or {}
+        query_parts = [str(disease or "").strip(), question_clean]
+        query_parts.extend(str(s).replace("_", " ") for s in symptom_context.get("normalized_symptoms", []))
+        rag_query = " ".join(p for p in query_parts if p).strip()
+
+        rag_passages = self.rag_retriever.retrieve(
+            query=rag_query,
+            top_k=3,
+            condition_hint=disease,
+        )
+        return self.explanation_agent.answer_question(
+            question=question_clean,
+            disease=disease,
+            rag_passages=rag_passages,
+            symptom_features=symptom_context,
+        )

@@ -277,6 +277,19 @@
                 <div id="ragContainer"></div>
             </div>
 
+            <!-- Question-Answer Section (Report 4.1.1 / Table 5.5.1 Steps 6-9) -->
+            <div class="card" id="qaCard">
+                <h2>Ask a Question About This Condition (RAG Q&amp;A)</h2>
+                <p class="section-description">
+                    Ask additional questions about the predicted skin condition (for example, warning signs, risk factors, or when to consult a dermatologist).
+                </p>
+                <div class="qa-input-row">
+                    <input type="text" id="qaInput" class="context-input" maxlength="400" placeholder="Type your question about the predicted condition...">
+                    <button type="button" id="askRagBtn" class="followup-submit-btn">Ask</button>
+                </div>
+                <div id="qaResponseBox" class="qa-response-box" style="display:none;"></div>
+            </div>
+
             <!-- Top 3 -->
             <div class="card" id="top3Card">
                 <h2>Top-3 Predictions</h2>

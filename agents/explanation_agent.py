@@ -201,6 +201,57 @@ class ExplanationAgent:
             "limitations": STANDARD_DISCLAIMER,
         }
 
+    def answer_question(self, question, disease=None, rag_passages=None, symptom_features=None):
+        """Answer a user question about a predicted condition using retrieved RAG passages."""
+        question_clean = str(question or "").strip()
+        rag_passages = list(rag_passages or [])
+        symptom_features = symptom_features or {}
+        raw_code = str(disease or "").strip()
+        label = CONDITION_LABELS.get(raw_code.upper(), raw_code or "the screened skin condition")
+
+        rag_context_block = "\n".join(
+            f"- [{p['source_file']} :: {p['section']}]: {p['text']}" for p in rag_passages
+        )
+        llm_prompt = (
+            f"User Question: {question_clean}\n"
+            f"Predicted Condition Context: {label}\n"
+            f"User Symptoms Context: {', '.join(symptom_features.get('normalized_symptoms', [])) or 'None provided'}\n\n"
+            f"Retrieved Reference Passages:\n{rag_context_block}\n\n"
+            "Answer the user's question in 2-4 concise, plain-language sentences using only the retrieved "
+            "passages. Cite the source filenames and clearly note this is preliminary screening information."
+        )
+        llm_text = self._synthesize_with_llm(llm_prompt)
+        generation_mode = "llm_grounded" if llm_text else "extractive_grounded"
+
+        if llm_text:
+            final_answer = llm_text
+        elif rag_passages:
+            snippets = []
+            for passage in rag_passages[:2]:
+                snippet = passage["text"][:240].rstrip()
+                if len(passage["text"]) > 240:
+                    snippet += "..."
+                snippets.append(f"[{passage['source_file']} - {passage['section']}]: {snippet}")
+            final_answer = (
+                f"Based on retrieved dermatology references for {label}: " + " ".join(snippets)
+            )
+        else:
+            final_answer = (
+                f"No specific passage matched your question for {label}. "
+                "Please consult a qualified healthcare professional or dermatologist for personal medical guidance."
+            )
+
+        return {
+            "agent": self.name,
+            "question": question_clean,
+            "disease": label,
+            "answer": final_answer,
+            "rag_passages": rag_passages,
+            "rag_sources": [f"{p['source_file']} ({p['section']})" for p in rag_passages],
+            "generation_mode": generation_mode,
+            "limitations": STANDARD_DISCLAIMER,
+        }
+
 
 if __name__ == "__main__":
     agent = ExplanationAgent()

@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentFacingMode = 'environment';
     let selectedFile = null;
     let lastScreeningId = null;
+    let lastPredictedDisease = null;
 
     const analyzeBtn = document.getElementById('analyzeBtn') || document.getElementById('analyzeButton');
     const resultsSection = document.getElementById('resultsSection');
@@ -56,6 +57,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const explanationSummary = document.getElementById('explanationSummary');
     const explanationLimitations = document.getElementById('explanationLimitations');
     const ragContainer = document.getElementById('ragContainer');
+    const qaInput = document.getElementById('qaInput');
+    const askRagBtn = document.getElementById('askRagBtn');
+    const qaResponseBox = document.getElementById('qaResponseBox');
     const followupActions = document.getElementById('followupActions');
     const submitFollowupBtn = document.getElementById('submitFollowupBtn');
 
@@ -306,13 +310,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (previewSourceTag) {
             previewSourceTag.textContent = sourceLabel || ('File: ' + (file.name || 'skin_image.jpg'));
             if (sourceLabel && sourceLabel.includes('Live Camera')) {
-                previewSourceTag.style.background = 'rgba(85, 224, 193, 0.15)';
-                previewSourceTag.style.borderColor = 'rgba(85, 224, 193, 0.4)';
-                previewSourceTag.style.color = '#55e0c1';
+                previewSourceTag.style.background = '#ecfdf5';
+                previewSourceTag.style.borderColor = '#a7f3d0';
+                previewSourceTag.style.color = '#047857';
             } else {
-                previewSourceTag.style.background = 'rgba(108, 124, 255, 0.15)';
-                previewSourceTag.style.borderColor = 'rgba(141, 153, 255, 0.3)';
-                previewSourceTag.style.color = 'var(--accent-light)';
+                previewSourceTag.style.background = '#eff6ff';
+                previewSourceTag.style.borderColor = '#bfdbfe';
+                previewSourceTag.style.color = '#1d4ed8';
             }
         }
 
@@ -466,8 +470,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const top3Card = document.getElementById('top3Card');
         const gradcamCard = document.getElementById('gradcamCard');
         const questionsCard = document.getElementById('questionsCard');
+        const qaCard = document.getElementById('qaCard');
 
-        [resultsGrid, riskCard, top3Card, gradcamCard, questionsCard].forEach(el => {
+        [resultsGrid, riskCard, top3Card, gradcamCard, questionsCard, qaCard].forEach(el => {
             if (el) {
                 el.style.display = reuploadRequired ? 'none' : '';
             }
@@ -475,6 +480,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (data.screening_id) {
             lastScreeningId = data.screening_id;
+        }
+        if (pred && pred.disease) {
+            lastPredictedDisease = pred.disease;
+        }
+        if (qaResponseBox) {
+            qaResponseBox.style.display = 'none';
+            qaResponseBox.innerHTML = '';
+        }
+        if (qaInput) {
+            qaInput.value = '';
         }
 
         if (activeModelBadge) {
@@ -553,7 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const card = document.createElement('div');
                 card.className = 'prediction-row';
-                card.style.cssText = "padding:14px; margin-bottom:12px; border:1px solid rgba(255,255,255,0.12); border-radius:14px; background:rgba(255,255,255,0.03);";
+                card.style.cssText = "padding:14px; margin-bottom:12px; border:1px solid #dce4ef; border-radius:12px; background:#f8fafc;";
                 card.innerHTML = `
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                         <span style="font-weight:600; display:flex; align-items:center;">
@@ -623,7 +638,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span style="font-size:13px; font-weight:600; color:var(--text-secondary);">${escapeHtml(ra.urgency_timeline)}</span>
                     </div>
                     <ul class="reasoning-list">${reasonsHTML}</ul>
-                    <div style="margin-top:12px; padding:12px 14px; background:rgba(0,0,0,0.2); border-radius:10px; font-size:13.5px;">
+                    <div style="margin-top:12px; padding:12px 14px; background:rgba(37, 99, 235, 0.06); border:1px solid #bfdbfe; border-radius:10px; font-size:13.5px;">
                         <strong style="color:var(--accent-light);">Evaluation Guidance:</strong>
                         <p style="margin-top:4px; color:var(--text-primary);">${escapeHtml(ra.recommendation)}</p>
                     </div>
@@ -746,6 +761,67 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshHistoryBtn.addEventListener('click', (e) => {
             e.preventDefault();
             loadHistory(true);
+        });
+    }
+
+    // Interactive RAG Question-Answer Section
+    async function submitRagQuestion() {
+        if (!qaInput || !qaResponseBox) return;
+        const question = qaInput.value.trim();
+        if (!question) {
+            alert('Please enter a question about the skin condition.');
+            return;
+        }
+
+        const origLabel = askRagBtn ? askRagBtn.textContent : 'Ask';
+        if (askRagBtn) {
+            askRagBtn.textContent = 'Retrieving...';
+            askRagBtn.disabled = true;
+        }
+
+        try {
+            const response = await fetch('/api/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    question,
+                    screening_id: lastScreeningId,
+                    disease: lastPredictedDisease
+                })
+            });
+            const resData = await response.json();
+            if (!response.ok || resData.status !== 'success') {
+                throw new Error(resData.error || 'Failed to retrieve an answer.');
+            }
+            const qa = resData.data;
+            const sources = (qa.rag_sources || []).map(s => `<span class="rag-source-badge">${escapeHtml(s)}</span>`).join(' ');
+            qaResponseBox.innerHTML = `
+                <div class="explanation-summary-box">
+                    <p>${escapeHtml(qa.answer)}</p>
+                    <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">${sources}</div>
+                    <p class="explanation-limitations">${escapeHtml(qa.limitations)}</p>
+                </div>
+            `;
+            qaResponseBox.style.display = 'block';
+        } catch (err) {
+            alert(`Q&A Error: ${err.message}`);
+        } finally {
+            if (askRagBtn) {
+                askRagBtn.textContent = origLabel;
+                askRagBtn.disabled = false;
+            }
+        }
+    }
+
+    if (askRagBtn) {
+        askRagBtn.addEventListener('click', submitRagQuestion);
+    }
+    if (qaInput) {
+        qaInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                submitRagQuestion();
+            }
         });
     }
 
