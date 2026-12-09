@@ -1,10 +1,3 @@
-"""
-DermaAgent - Real Image-Only ResNet18 Model Evaluation Script
-Evaluates real_skin_disease_model.pth on dataset_real/test dataset,
-computes Accuracy, Precision, Recall, F1-Score, Classification Report,
-and plots/saves the Confusion Matrix.
-"""
-
 from pathlib import Path
 import os
 import sys
@@ -28,11 +21,9 @@ from sklearn.metrics import (
     classification_report
 )
 
-# Ensure UTF-8 console output on Windows
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
-# Configuration
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = PROJECT_ROOT / "model" / "real_skin_disease_model.pth"
@@ -53,7 +44,6 @@ def evaluate_real_model():
     if not TEST_DIR.exists():
         raise FileNotFoundError(f"Test directory not found at {TEST_DIR}")
 
-    # Transforms
     test_transforms = transforms.Compose([
         transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
         transforms.ToTensor(),
@@ -63,7 +53,6 @@ def evaluate_real_model():
         )
     ])
 
-    # Dataset & DataLoader
     test_dataset = ImageFolder(TEST_DIR, transform=test_transforms)
     test_loader = DataLoader(
         test_dataset,
@@ -76,7 +65,6 @@ def evaluate_real_model():
     print(f"[INFO] Classes ({len(classes)}): {classes}")
     print(f"[INFO] Total test images: {len(test_dataset)}")
 
-    # Load Model Architecture & Checkpoint
     checkpoint = torch.load(MODEL_PATH, map_location=DEVICE, weights_only=False)
     
     model = models.resnet18(weights=None)
@@ -106,14 +94,12 @@ def evaluate_real_model():
     all_predictions = np.array(all_predictions)
     all_labels = np.array(all_labels)
 
-    # Compute Metrics
     accuracy = accuracy_score(all_labels, all_predictions)
     precision_w = precision_score(all_labels, all_predictions, average="weighted", zero_division=0)
     recall_w = recall_score(all_labels, all_predictions, average="weighted", zero_division=0)
     f1_w = f1_score(all_labels, all_predictions, average="weighted", zero_division=0)
     f1_macro = f1_score(all_labels, all_predictions, average="macro", zero_division=0)
 
-    # Display Results
     print("\n" + "=" * 60)
     print("EVALUATION RESULTS")
     print("=" * 60)
@@ -123,20 +109,17 @@ def evaluate_real_model():
     print(f"F1 Score (W)  : {f1_w * 100:.2f}%")
     print(f"Macro F1      : {f1_macro * 100:.2f}%")
 
-    # Classification Report
     print("\n" + "=" * 60)
     print("CLASSIFICATION REPORT")
     print("=" * 60)
     print(classification_report(all_labels, all_predictions, target_names=classes, zero_division=0))
 
-    # Confusion Matrix
     cm = confusion_matrix(all_labels, all_predictions)
     print("\n" + "=" * 60)
     print("CONFUSION MATRIX")
     print("=" * 60)
     print(cm)
 
-    # Save Confusion Matrix Plot
     save_dirs = [PROJECT_ROOT / "model", PROJECT_ROOT / "results"]
     for s_dir in save_dirs:
         s_dir.mkdir(parents=True, exist_ok=True)

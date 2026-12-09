@@ -15,7 +15,6 @@ META = DATA / "ISIC_2019_Training_Metadata.csv"
 
 CLASSES = ["MEL", "NV", "BCC", "AK", "BKL", "DF", "VASC", "SCC"]
 
-
 def main():
     print("Loading ISIC 2019 CSV files...")
 
@@ -27,14 +26,12 @@ def main():
     if df["image"].duplicated().any():
         raise ValueError("Duplicate image IDs found. Stop and inspect the CSVs.")
 
-    # Normalize lesion IDs. Missing IDs get a unique image-based group.
     lesion = df["lesion_id"].astype("string").str.strip()
     lesion = lesion.replace("", pd.NA)
     df["group_id"] = lesion.fillna(
         "IMAGE_" + df["image"].astype(str)
     )
 
-    # Convert one-hot labels into a single target class.
     label_values = df[CLASSES].fillna(0).to_numpy()
     positive_counts = (label_values == 1).sum(axis=1)
 
@@ -54,7 +51,6 @@ def main():
     print(f"Valid images: {len(df)}")
     print(f"Unique lesion/image groups: {df['group_id'].nunique()}")
 
-    # First reserve approximately 10% for the final test set.
     first_split = GroupShuffleSplit(
         n_splits=1, test_size=0.10, random_state=42
     )
@@ -65,8 +61,6 @@ def main():
     trainval = df.iloc[trainval_idx].copy().reset_index(drop=True)
     test = df.iloc[test_idx].copy().reset_index(drop=True)
 
-    # Reserve approximately 10% of the full dataset for validation.
-    # 1/9 of the remaining 90% is approximately 10% overall.
     second_split = GroupShuffleSplit(
         n_splits=1, test_size=1 / 9, random_state=43
     )
@@ -79,7 +73,6 @@ def main():
 
     splits = {"train": train, "val": val, "test": test}
 
-    # Strict image and group leakage checks.
     for a, b in [("train", "val"), ("train", "test"), ("val", "test")]:
         images_a = set(splits[a]["image"])
         images_b = set(splits[b]["image"])
@@ -103,7 +96,6 @@ def main():
     ] + CLASSES
     columns = [c for c in columns if c in df.columns]
 
-    # Use new filenames; preserve existing manifests untouched.
     for name, frame in splits.items():
         path = DATA / f"isic2019_{name}_split_v2.csv"
         frame[columns].to_csv(path, index=False)
@@ -115,7 +107,6 @@ def main():
 
     print("\nSUCCESS: Three split manifests created.")
     print("Check class counts and loader compatibility before training.")
-
 
 if __name__ == "__main__":
     main()

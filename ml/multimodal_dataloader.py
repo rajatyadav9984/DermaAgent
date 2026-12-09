@@ -1,8 +1,3 @@
-"""
-DermaAgent - Multimodal PyTorch Dataset & DataLoader
-Loads Image Tensors + Symptom Vectors + Class Labels simultaneously.
-"""
-
 import sys
 import pandas as pd
 from pathlib import Path
@@ -11,7 +6,6 @@ import torch
 from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 
-# Ensure UTF-8 console output on Windows
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -28,7 +22,6 @@ SYMPTOM_COLUMNS = [
     "scaling", "burning", "crusting", "change_in_size", "change_in_color"
 ]
 
-
 class MultimodalSkinDataset(Dataset):
     def __init__(self, metadata_df, project_root, transform=None):
         self.df = metadata_df.reset_index(drop=True)
@@ -41,23 +34,19 @@ class MultimodalSkinDataset(Dataset):
     def __getitem__(self, idx):
         row = self.df.iloc[idx]
         
-        # Load image
         img_path = self.project_root / row["image_path"]
         image = Image.open(img_path).convert("RGB")
         
         if self.transform:
             image = self.transform(image)
 
-        # Extract symptom vector
         symptom_vector = row[SYMPTOM_COLUMNS].values.astype("float32")
         symptom_tensor = torch.tensor(symptom_vector, dtype=torch.float32)
 
-        # Extract class label
         label_idx = CLASS_TO_IDX[row["label"]]
         label_tensor = torch.tensor(label_idx, dtype=torch.long)
 
         return image, symptom_tensor, label_tensor
-
 
 def get_multimodal_dataloaders(batch_size=8):
     if not CSV_PATH.exists():
@@ -78,7 +67,6 @@ def get_multimodal_dataloaders(batch_size=8):
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
 
     return train_loader, val_loader, test_loader
-
 
 if __name__ == "__main__":
     train_loader, val_loader, test_loader = get_multimodal_dataloaders(batch_size=8)

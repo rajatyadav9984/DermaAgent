@@ -1,8 +1,3 @@
-"""
-DermaAgent - ML Preprocessing Pipeline
-Provides transforms and tensor normalization for training, validation, and inference.
-"""
-
 from torchvision import transforms
 from PIL import Image
 
@@ -29,7 +24,6 @@ def get_inference_transforms(image_size=IMAGE_SIZE):
     ])
 
 def preprocess_pil_image(image: Image.Image, image_size=IMAGE_SIZE):
-    """Preprocesses a single PIL image into a 1x3xHxW tensor ready for model inference."""
     transform = get_inference_transforms(image_size)
     if image.mode != "RGB":
         image = image.convert("RGB")

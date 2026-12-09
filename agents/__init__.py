@@ -1,7 +1,3 @@
-"""
-DermaAgent - Multi-Agent Clinical Decision Support Framework
-"""
-
 from agents.image_quality_agent import ImageQualityAgent
 from agents.disease_screening_agent import DiseaseScreeningAgent
 from agents.symptom_agent import SymptomAgent

@@ -1,11 +1,5 @@
-"""
-DermaAgent - Symptom Processor
-Converts user text/selection symptoms into a binary feature vector.
-"""
-
 import sys
 
-# Ensure UTF-8 output on Windows
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -22,11 +16,7 @@ SYMPTOM_VOCAB = [
     "change_in_color"
 ]
 
-
 def process_symptoms(symptoms):
-    """
-    Convert user symptoms into a binary feature vector.
-    """
 
     symptoms = [
         symptom.lower().strip()
@@ -43,7 +33,6 @@ def process_symptoms(symptoms):
             feature_vector.append(0)
 
     return feature_vector
-
 
 if __name__ == "__main__":
 

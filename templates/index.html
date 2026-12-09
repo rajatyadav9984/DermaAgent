@@ -12,7 +12,6 @@
 
     <div class="app-container">
 
-        <!-- Header -->
         <header class="header">
             <div class="logo">
                 <span class="logo-icon">D</span>
@@ -33,7 +32,6 @@
             </div>
         </header>
 
-        <!-- Hero Section -->
         <section class="hero">
             <p class="eyebrow">UNCERTAINTY-AWARE MULTIMODAL SKIN SCREENING</p>
             <h1>
@@ -46,10 +44,8 @@
             </p>
         </section>
 
-        <!-- Analysis Section -->
         <main class="analysis-grid">
 
-            <!-- Left Side: Image Input -->
             <section class="card">
                 <h2>Skin Image</h2>
                 <p class="section-description">
@@ -108,7 +104,6 @@
                     <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
                 </div>
 
-                <!-- Image Preview -->
                 <div class="preview-container" id="previewContainer">
                     <div class="preview-header">
                         <span id="previewSourceTag" class="preview-source-badge">File Selected</span>
@@ -128,7 +123,6 @@
                 </div>
             </section>
 
-            <!-- Right Side: Symptoms & Multimodal Context -->
             <section class="card">
                 <h2>Symptoms &amp; Context</h2>
                 <p class="section-description">
@@ -226,7 +220,6 @@
             </section>
         </main>
 
-        <!-- Results Section -->
         <section class="results-section" id="resultsSection">
             <div class="results-header">
                 <div>
@@ -236,10 +229,8 @@
                 </div>
             </div>
 
-            <!-- Image Quality Card -->
             <div id="qualityContainer" class="quality-card" style="display:none;"></div>
 
-            <!-- Prediction & Reliability Cards -->
             <div class="results-grid" id="resultsGrid">
                 <div class="result-card">
                     <p class="result-label">Top Prediction</p>
@@ -255,20 +246,17 @@
                 </div>
             </div>
 
-            <!-- Plain-Language Screening Summary (ExplanationAgent) -->
             <div class="card" id="explanationCard">
                 <h2>Screening Explanation</h2>
                 <div id="explanationSummary" class="explanation-summary-box"></div>
                 <p id="explanationLimitations" class="explanation-limitations"></p>
             </div>
 
-            <!-- Clinical Screening Priority & Risk Assessment -->
             <div class="card" id="riskCard">
                 <h2>Clinical Screening Priority</h2>
                 <div id="riskContainer"></div>
             </div>
 
-            <!-- Retrieved Medical Knowledge (RAG) -->
             <div class="card" id="ragCard">
                 <h2>Retrieved Reference Knowledge (RAG)</h2>
                 <p class="section-description">
@@ -277,7 +265,6 @@
                 <div id="ragContainer"></div>
             </div>
 
-            <!-- Question-Answer Section (Report 4.1.1 / Table 5.5.1 Steps 6-9) -->
             <div class="card" id="qaCard">
                 <h2>Ask a Question About This Condition (RAG Q&amp;A)</h2>
                 <p class="section-description">
@@ -290,13 +277,11 @@
                 <div id="qaResponseBox" class="qa-response-box" style="display:none;"></div>
             </div>
 
-            <!-- Top 3 -->
             <div class="card" id="top3Card">
                 <h2>Top-3 Predictions</h2>
                 <div id="top3Container"></div>
             </div>
 
-            <!-- Explainability (Grad-CAM) -->
             <div class="card" id="gradcamCard">
                 <h2>Explainable AI (Grad-CAM)</h2>
                 <p class="section-description">
@@ -308,7 +293,6 @@
                 </div>
             </div>
 
-            <!-- Interactive Follow-up Questions (QuestionAgent) -->
             <div class="card" id="questionsCard">
                 <h2>Adaptive Follow-up Questions</h2>
                 <p class="section-description" id="questionsSummaryPrompt">
@@ -323,7 +307,6 @@
             </div>
         </section>
 
-        <!-- Screening History (MongoDB / Local Persistence) -->
         <section class="card history-section" id="historySection">
             <div class="history-header">
                 <div>
@@ -339,7 +322,6 @@
             <div id="historyList" class="history-list"></div>
         </section>
 
-        <!-- Footer -->
         <footer>
             <p>DermaAgent - Uncertainty-Aware Multimodal Skin Screening Prototype</p>
             <p class="disclaimer">
@@ -349,7 +331,6 @@
 
     </div>
 
-    <!-- Live Camera Viewfinder Modal -->
     <div class="camera-modal-overlay" id="cameraModal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
         <div class="camera-modal-content">
             <div class="camera-modal-header">

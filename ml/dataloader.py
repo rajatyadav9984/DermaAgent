@@ -1,7 +1,6 @@
 from pathlib import Path
 import sys
 
-# Ensure UTF-8 output on Windows terminal
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -13,21 +12,14 @@ from preprocessing import (
     val_test_transforms
 )
 
-
-# Project root directory
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-# Dataset directory
 DATASET_DIR = PROJECT_ROOT / "dataset"
 
-
-# Dataset paths
 TRAIN_DIR = DATASET_DIR / "train"
 VAL_DIR = DATASET_DIR / "val"
 TEST_DIR = DATASET_DIR / "test"
 
-
-# Load datasets
 train_dataset = datasets.ImageFolder(
     root=TRAIN_DIR,
     transform=train_transforms
@@ -43,8 +35,6 @@ test_dataset = datasets.ImageFolder(
     transform=val_test_transforms
 )
 
-
-# Create DataLoaders
 train_loader = DataLoader(
     train_dataset,
     batch_size=8,
@@ -65,7 +55,6 @@ test_loader = DataLoader(
     shuffle=False,
     num_workers=0
 )
-
 
 if __name__ == "__main__":
 

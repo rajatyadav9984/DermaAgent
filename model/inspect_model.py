@@ -1,14 +1,7 @@
-"""
-DermaAgent - Model Checkpoint Inspector
-Reads binary PyTorch (.pth / .pt) checkpoints in the model/ folder and prints
-their architecture metadata, classes, and layer tensor shapes in readable text.
-"""
-
 from pathlib import Path
 import torch
 
 MODEL_DIR = Path(__file__).resolve().parent
-
 
 def inspect_checkpoints():
     files = sorted(list(MODEL_DIR.glob("*.pth")) + list(MODEL_DIR.glob("*.pt")))
@@ -43,7 +36,6 @@ def inspect_checkpoints():
                 print(f"Object type: {type(data).__name__}")
         except Exception as err:
             print(f"Could not inspect: {err}")
-
 
 if __name__ == "__main__":
     inspect_checkpoints()

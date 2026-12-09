@@ -1,10 +1,3 @@
-"""
-DermaAgent - ISIC 2019 Independent Test Set Evaluation Script
-Evaluates isic2019_skin_disease_model.pth on data_raw/ISIC2019/isic2019_test_split.csv,
-computes Accuracy, Macro & Weighted Precision, Recall, F1-Score,
-generates per-class breakdown, saves Confusion Matrix, and outputs a Markdown Report.
-"""
-
 from pathlib import Path
 import sys
 import json
@@ -59,7 +52,6 @@ def evaluate_isic_model(batch_size=32, max_batches=None):
     if not TEST_MANIFEST.exists():
         raise FileNotFoundError(f"Test manifest not found at {TEST_MANIFEST}")
 
-    # 1. Dataset & DataLoader
     test_dataset = ISIC2019Dataset(TEST_MANIFEST, transform=VAL_TRANSFORMS)
     test_loader = DataLoader(
         test_dataset,
@@ -71,7 +63,6 @@ def evaluate_isic_model(batch_size=32, max_batches=None):
     print(f"[INFO] Total test images: {len(test_dataset)}")
     print(f"[INFO] Target Classes ({len(CLASSES_8)}): {CLASSES_8}")
 
-    # 2. Load Model Architecture & Checkpoint
     checkpoint = torch.load(MODEL_PATH, map_location=DEVICE, weights_only=False)
     state_dict = checkpoint["model_state_dict"] if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint else checkpoint
 
@@ -84,7 +75,6 @@ def evaluate_isic_model(batch_size=32, max_batches=None):
 
     print("[SUCCESS] Checkpoint loaded successfully!")
 
-    # 3. Inference Loop
     all_predictions = []
     all_labels = []
 
@@ -108,7 +98,6 @@ def evaluate_isic_model(batch_size=32, max_batches=None):
     all_predictions = np.array(all_predictions)
     all_labels = np.array(all_labels)
 
-    # 4. Compute Metrics
     accuracy = accuracy_score(all_labels, all_predictions)
     precision_w = precision_score(all_labels, all_predictions, average="weighted", zero_division=0)
     recall_w = recall_score(all_labels, all_predictions, average="weighted", zero_division=0)
@@ -117,7 +106,6 @@ def evaluate_isic_model(batch_size=32, max_batches=None):
     recall_macro = recall_score(all_labels, all_predictions, average="macro", zero_division=0)
     f1_macro = f1_score(all_labels, all_predictions, average="macro", zero_division=0)
 
-    # 5. Display Results
     print("\n" + "=" * 65)
     print("INDEPENDENT TEST EVALUATION RESULTS")
     print("=" * 65)
@@ -136,12 +124,10 @@ def evaluate_isic_model(batch_size=32, max_batches=None):
     report_str = classification_report(all_labels, all_predictions, labels=list(range(len(CLASSES_8))), target_names=CLASSES_8, zero_division=0)
     print(report_str)
 
-    # 6. Confusion Matrix
     cm = confusion_matrix(all_labels, all_predictions, labels=list(range(len(CLASSES_8))))
     print("CONFUSION MATRIX:")
     print(cm)
 
-    # 7. Save Confusion Matrix Plot
     cm_dir = RESULTS_DIR / "confusion_matrix"
     cm_dir.mkdir(parents=True, exist_ok=True)
     cm_path_results = cm_dir / "isic2019_test_confusion_matrix.png"
@@ -173,7 +159,6 @@ def evaluate_isic_model(batch_size=32, max_batches=None):
     plt.savefig(cm_path_model, dpi=200, bbox_inches='tight')
     plt.close(fig)
 
-    # 8. Save Metrics JSON
     metrics_dir = RESULTS_DIR / "metrics"
     metrics_dir.mkdir(parents=True, exist_ok=True)
     metrics_path = metrics_dir / "isic2019_test_evaluation.json"
@@ -195,7 +180,6 @@ def evaluate_isic_model(batch_size=32, max_batches=None):
     with open(metrics_path, "w", encoding="utf-8") as f:
         json.dump(evaluation_data, f, indent=2)
 
-    # 9. Save Markdown Report
     report_md_path = RESULTS_DIR / "isic2019_test_evaluation_report.md"
     with open(report_md_path, "w", encoding="utf-8") as f:
         f.write("# ISIC 2019 Independent Test Set Evaluation Report\n\n")

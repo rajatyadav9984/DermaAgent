@@ -1,11 +1,3 @@
-"""
-DermaAgent - Explanation Agent
-Combines image prediction, confidence/uncertainty, multimodal symptom context,
-screening priority, FAISS RAG-retrieved medical knowledge passages, and Grad-CAM
-visual explainability into a clear, grounded explanation. Optionally uses an
-environment-configured LLM API when LLM_PROVIDER and LLM_API_KEY are set.
-"""
-
 import os
 from pathlib import Path
 import requests
@@ -25,18 +17,12 @@ STANDARD_DISCLAIMER = (
     "It does not provide medical diagnoses and is not a substitute for professional medical advice."
 )
 
-
 class ExplanationAgent:
-    """Builds plain-language explanations backed by RAG passages and Grad-CAM."""
 
     def __init__(self):
         self.name = "ExplanationAgent"
 
     def _synthesize_with_llm(self, prompt_text):
-        """
-        Optionally call an external LLM using environment variables (never hardcoded).
-        Returns synthesized string or None if disabled/unavailable.
-        """
         provider = os.environ.get("LLM_PROVIDER", "none").strip().lower()
         api_key = os.environ.get("LLM_API_KEY", "").strip()
         if not api_key or provider in {"", "none", "local"}:
@@ -108,7 +94,6 @@ class ExplanationAgent:
         rag_passages=None,
         gradcam_path=None,
     ):
-        """Synthesize a readable screening explanation grounded in RAG passages."""
         prediction_result = prediction_result or {}
         uncertainty_result = uncertainty_result or {}
         risk_result = risk_result or {}
@@ -202,7 +187,6 @@ class ExplanationAgent:
         }
 
     def answer_question(self, question, disease=None, rag_passages=None, symptom_features=None):
-        """Answer a user question about a predicted condition using retrieved RAG passages."""
         question_clean = str(question or "").strip()
         rag_passages = list(rag_passages or [])
         symptom_features = symptom_features or {}
@@ -251,7 +235,6 @@ class ExplanationAgent:
             "generation_mode": generation_mode,
             "limitations": STANDARD_DISCLAIMER,
         }
-
 
 if __name__ == "__main__":
     agent = ExplanationAgent()

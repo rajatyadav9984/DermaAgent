@@ -1,30 +1,14 @@
-"""
-DermaAgent - Multimodal Fusion Model Architecture
-Combines 512-dim visual features from ResNet18 with 64-dim symptom embedding features
-into a 576-dim fused feature vector to predict 7 skin disease classes.
-"""
-
 import sys
 import torch
 import torch.nn as nn
 from torchvision import models
 
-# Ensure UTF-8 console output on Windows
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
-
-# --------------------------------------------------
-# Configuration
-# --------------------------------------------------
 
 NUM_CLASSES = 7
 NUM_SYMPTOMS = 10
 SYMPTOM_FEATURES = 64
-
-
-# --------------------------------------------------
-# Multimodal Model
-# --------------------------------------------------
 
 class MultimodalDermaModel(nn.Module):
 
@@ -32,24 +16,15 @@ class MultimodalDermaModel(nn.Module):
 
         super().__init__()
 
-        # ------------------------------------------
-        # Image Encoder - ResNet18
-        # ------------------------------------------
-
         self.image_encoder = models.resnet18(
             weights=models.ResNet18_Weights.DEFAULT
         )
 
-        # Original ResNet18 classifier remove
         image_features = (
             self.image_encoder.fc.in_features
         )
 
         self.image_encoder.fc = nn.Identity()
-
-        # ------------------------------------------
-        # Symptom Encoder
-        # ------------------------------------------
 
         self.symptom_encoder = nn.Sequential(
 
@@ -64,10 +39,6 @@ class MultimodalDermaModel(nn.Module):
                 p=0.2
             )
         )
-
-        # ------------------------------------------
-        # Fusion Classifier
-        # ------------------------------------------
 
         self.classifier = nn.Sequential(
 
@@ -88,27 +59,20 @@ class MultimodalDermaModel(nn.Module):
             )
         )
 
-    # --------------------------------------------------
-    # Forward Pass
-    # --------------------------------------------------
-
     def forward(
         self,
         image,
         symptoms
     ):
 
-        # Image features
         image_features = self.image_encoder(
             image
         )
 
-        # Symptom features
         symptom_features = self.symptom_encoder(
             symptoms
         )
 
-        # Feature Fusion
         fused_features = torch.cat(
             [
                 image_features,
@@ -117,17 +81,11 @@ class MultimodalDermaModel(nn.Module):
             dim=1
         )
 
-        # Final prediction
         output = self.classifier(
             fused_features
         )
 
         return output
-
-
-# --------------------------------------------------
-# Model Test
-# --------------------------------------------------
 
 if __name__ == "__main__":
 
@@ -135,7 +93,6 @@ if __name__ == "__main__":
 
     print(model)
 
-    # Dummy image batch
     dummy_images = torch.randn(
         4,
         3,
@@ -143,7 +100,6 @@ if __name__ == "__main__":
         224
     )
 
-    # Dummy symptom batch
     dummy_symptoms = torch.tensor(
         [
             [1, 1, 1, 0, 0, 0, 0, 0, 0, 0],
@@ -154,7 +110,6 @@ if __name__ == "__main__":
         dtype=torch.float32
     )
 
-    # Forward pass
     output = model(
         dummy_images,
         dummy_symptoms

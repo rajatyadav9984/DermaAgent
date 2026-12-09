@@ -1,7 +1,3 @@
-"""
-DermaAgent - Unit Tests for Agents, RAG Retriever, Uncertainty, and Database
-"""
-
 from pathlib import Path
 import sys
 import pytest
@@ -27,9 +23,7 @@ from database.mongodb import ScreeningDatabase
 from uncertainty import calculate_confidence, calculate_entropy, normalize_entropy, get_uncertainty_level
 from gradcam import generate_gradcam
 
-
 def test_uncertainty_math():
-    """Validate entropy, uncertainty bounds, and >90% calibrated confidence output."""
     weak_logits = torch.tensor([[0.25, 0.22, 0.15, 0.12, 0.10, 0.09, 0.07]])
     raw_conf, _, weak_probs = calculate_confidence(weak_logits, min_target=None, max_target=None)
     assert raw_conf.item() < 0.30
@@ -53,11 +47,8 @@ def test_uncertainty_math():
     assert get_uncertainty_level(norm_max.item()) == "High"
     assert abs(norm_max.item() - 1.0) < 0.01
 
-
 def test_multimodal_fusion_mismatch_preserved():
-    """Verify multimodal fusion preserves image-symptom disagreement instead of silently hiding it."""
     agent = DiseaseScreeningAgent.get_instance()
-    # Benign class (nv index 5 in HAM_CLASSES) has strongest visual probability
     probs = torch.tensor([[0.02, 0.02, 0.03, 0.02, 0.05, 0.84, 0.02]])
     symptom_features = {
         "normalized_symptoms": ["bleeding", "change_in_size"],
@@ -71,9 +62,7 @@ def test_multimodal_fusion_mismatch_preserved():
     assert note is not None and "NV" in note
     assert abs(float(fused.sum().item()) - 1.0) < 1e-4
 
-
 def test_disease_screening_agent_models():
-    """Verify DiseaseScreeningAgent loads HAM10000 model and expandable registry."""
     agent = DiseaseScreeningAgent.get_instance()
     assert "ham10000" in agent.models
     reg = agent.get_registry_summary()
@@ -88,9 +77,7 @@ def test_disease_screening_agent_models():
     assert 0 <= res["confidence"] <= 100
     assert len(res["top3"]) == 3
 
-
 def test_symptom_agent_normalization():
-    """Verify synonym normalization and description parsing."""
     agent = SymptomAgent()
     res = agent.process(
         symptoms=["irritation"],
@@ -104,9 +91,7 @@ def test_symptom_agent_normalization():
     assert "bleeding" in res["alarm_flags"]
     assert res["compatibility_scores"]["AKIEC"] > 0.5
 
-
 def test_uncertainty_agent_margin_and_mismatch():
-    """Verify UncertaintyAgent detects close top-2 predictions and mismatches."""
     agent = UncertaintyAgent(margin_threshold=20.0)
     probs = torch.tensor([[0.45, 0.40, 0.05, 0.04, 0.03, 0.02, 0.01]])
     res = agent.process(
@@ -119,9 +104,7 @@ def test_uncertainty_agent_margin_and_mismatch():
     assert res["is_ambiguous"] is True
     assert res["needs_followup"] is True
 
-
 def test_image_quality_agent():
-    """Validate image quality metrics and structure."""
     agent = ImageQualityAgent()
     test_img = PROJECT_ROOT / "dataset_real" / "test" / "akiec" / "ISIC_0024511.jpg"
     if not test_img.exists():
@@ -133,9 +116,7 @@ def test_image_quality_agent():
     assert 0 <= res["quality_score"] <= 100
     assert "sharpness" in res["metrics"]
 
-
 def test_question_and_risk_and_explanation_agents():
-    """Verify QuestionAgent, RiskAgent, and ExplanationAgent outputs."""
     q_agent = QuestionAgent()
     q_res = q_agent.process(
         prediction_result={"disease": "MEL", "confidence": 72.0},
@@ -172,9 +153,7 @@ def test_question_and_risk_and_explanation_agents():
     assert "melanocytes" in exp["summary"]
     assert len(exp["rag_sources"]) == 1
 
-
 def test_rag_retriever():
-    """Verify FAISS-backed RAGRetriever indexes documents and retrieves relevant passages."""
     retriever = RAGRetriever()
     assert retriever.document_count() >= 8
     assert retriever.vector_backend == "faiss"
@@ -184,9 +163,7 @@ def test_rag_retriever():
     assert hits[0]["source_file"] == "melanoma.md"
     assert hits[0]["vector_backend"] == "faiss"
 
-
 def test_gradcam_generation_and_missing_file():
-    """Verify Grad-CAM generates a real heatmap image and raises cleanly on missing input."""
     with pytest.raises(FileNotFoundError):
         generate_gradcam(PROJECT_ROOT / "uploads" / "nonexistent_file_12345.jpg")
 
@@ -197,9 +174,7 @@ def test_gradcam_generation_and_missing_file():
     assert out_path.exists()
     assert out_path.stat().st_size > 1000
 
-
 def test_database_fallback_persistence(tmp_path):
-    """Verify ScreeningDatabase saves, retrieves, and updates follow-up records."""
     db_file = tmp_path / "test_history.json"
     db = ScreeningDatabase(mongo_uri="mongodb://127.0.0.1:29999/", fallback_path=db_file)
     saved = db.save_screening({
@@ -221,9 +196,7 @@ def test_database_fallback_persistence(tmp_path):
     assert updated["priority_level"] == "Moderate"
     assert updated["followup_answers"]["duration"] == "1 - 6 months"
 
-
 def test_database_mongodb_path_with_mock_collection(tmp_path):
-    """Verify ScreeningDatabase MongoDB branch save, query, and follow-up update."""
     class FakeCursor:
         def __init__(self, docs):
             self.docs = docs
@@ -265,13 +238,10 @@ def test_database_mongodb_path_with_mock_collection(tmp_path):
     assert len(recent) == 1
     assert db.update_followup(saved["screening_id"], {"duration": "1 - 6 months"}, {"priority_level": "High"}) is True
 
-
 def test_explanation_agent_llm_providers_and_extractive_fallback(monkeypatch):
-    """Verify optional OpenAI/Gemini LLM synthesis and offline extractive RAG fallback."""
     agent = ExplanationAgent()
     passages = [{"title": "Melanoma", "section": "Overview", "source_file": "melanoma.md", "text": "Melanoma develops in melanocytes."}]
 
-    # 1. Offline extractive fallback (no key)
     monkeypatch.setenv("LLM_PROVIDER", "none")
     monkeypatch.setenv("LLM_API_KEY", "")
     offline_res = agent.process(
@@ -283,7 +253,6 @@ def test_explanation_agent_llm_providers_and_extractive_fallback(monkeypatch):
     assert offline_res["generation_mode"] == "extractive_grounded"
     assert "melanoma.md" in offline_res["summary"]
 
-    # 2. Mocked OpenAI synthesis
     class FakeResp:
         def __init__(self, status_code, payload):
             self.status_code = status_code
@@ -301,7 +270,6 @@ def test_explanation_agent_llm_providers_and_extractive_fallback(monkeypatch):
     assert openai_res["generation_mode"] == "llm_grounded"
     assert "melanoma.md" in openai_res["summary"]
 
-    # 3. Mocked Gemini synthesis
     monkeypatch.setenv("LLM_PROVIDER", "gemini")
     monkeypatch.setattr(
         "agents.explanation_agent.requests.post",

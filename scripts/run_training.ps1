@@ -1,6 +1,3 @@
-# DermaAgent - PowerShell Training Runner
-# Usage: .\scripts\run_training.ps1 [-Epochs 10] [-BatchSize 32] [-LR 0.0001]
-
 param (
     [int]$Epochs = 10,
     [int]$BatchSize = 32,
@@ -23,14 +20,12 @@ if (!(Test-Path $PythonExe)) {
     exit 1
 }
 
-# 1. Ensure dataset manifests exist
 $TrainManifest = Join-Path $ProjectRoot "data_raw\ISIC2019\isic2019_train_split.csv"
 if (!(Test-Path $TrainManifest)) {
     Write-Host "[INFO] Generating ISIC 2019 split manifests..." -ForegroundColor Yellow
     & $PythonExe (Join-Path $ProjectRoot "scripts\prepare_isic2019.py")
 }
 
-# 2. Run training script
 Write-Host "[INFO] Starting training pipeline with $Epochs epochs..." -ForegroundColor Green
 & $PythonExe (Join-Path $ProjectRoot "ml\train_isic2019.py") --epochs $Epochs --batch-size $BatchSize --lr $LR --workers $Workers
 

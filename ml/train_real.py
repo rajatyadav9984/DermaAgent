@@ -8,11 +8,6 @@ from torchvision.datasets import ImageFolder
 from torchvision import transforms
 from torch.utils.data import DataLoader
 
-
-# ============================================================
-# PATHS
-# ============================================================
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 TRAIN_DIR = PROJECT_ROOT / "dataset_real" / "train"
@@ -20,11 +15,6 @@ VAL_DIR = PROJECT_ROOT / "dataset_real" / "val"
 
 WEIGHTS_FILE = PROJECT_ROOT / "model" / "class_weights.pt"
 MODEL_FILE = PROJECT_ROOT / "model" / "real_skin_disease_model.pth"
-
-
-# ============================================================
-# SETTINGS
-# ============================================================
 
 IMAGE_SIZE = 224
 BATCH_SIZE = 32
@@ -40,11 +30,6 @@ print("DermaAgent - REAL HAM10000 MODEL TRAINING")
 print("=" * 60)
 
 print(f"\nUsing device: {DEVICE}")
-
-
-# ============================================================
-# TRANSFORMS
-# ============================================================
 
 train_transforms = transforms.Compose([
     transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
@@ -72,11 +57,6 @@ val_transforms = transforms.Compose([
     )
 ])
 
-
-# ============================================================
-# DATASETS
-# ============================================================
-
 train_dataset = ImageFolder(
     TRAIN_DIR,
     transform=train_transforms
@@ -93,11 +73,6 @@ print(f"Validation images: {len(val_dataset)}")
 print("\nClasses:")
 print(train_dataset.classes)
 
-
-# ============================================================
-# DATALOADERS
-# ============================================================
-
 train_loader = DataLoader(
     train_dataset,
     batch_size=BATCH_SIZE,
@@ -112,11 +87,6 @@ val_loader = DataLoader(
     num_workers=0
 )
 
-
-# ============================================================
-# MODEL
-# ============================================================
-
 model = models.resnet18(
     weights=models.ResNet18_Weights.DEFAULT
 )
@@ -130,11 +100,6 @@ model.fc = nn.Linear(
 
 model = model.to(DEVICE)
 
-
-# ============================================================
-# CLASS WEIGHTS
-# ============================================================
-
 weight_data = torch.load(
     WEIGHTS_FILE,
     weights_only=False
@@ -147,29 +112,14 @@ class_weights = class_weights.to(DEVICE)
 print("\nClass weights:")
 print(class_weights)
 
-
-# ============================================================
-# LOSS FUNCTION
-# ============================================================
-
 criterion = nn.CrossEntropyLoss(
     weight=class_weights
 )
-
-
-# ============================================================
-# OPTIMIZER
-# ============================================================
 
 optimizer = optim.AdamW(
     model.parameters(),
     lr=LEARNING_RATE
 )
-
-
-# ============================================================
-# TRAINING
-# ============================================================
 
 best_val_accuracy = 0.0
 
@@ -179,10 +129,6 @@ MODEL_FILE.parent.mkdir(
 )
 
 for epoch in range(EPOCHS):
-
-    # -------------------------
-    # TRAIN
-    # -------------------------
 
     model.train()
 
@@ -226,11 +172,6 @@ for epoch in range(EPOCHS):
     train_accuracy = (
         correct / total
     ) * 100
-
-
-    # -------------------------
-    # VALIDATION
-    # -------------------------
 
     model.eval()
 
@@ -278,11 +219,6 @@ for epoch in range(EPOCHS):
         / val_total
     ) * 100
 
-
-    # -------------------------
-    # PRINT RESULTS
-    # -------------------------
-
     print(
         f"Epoch [{epoch + 1:02d}/{EPOCHS}] | "
         f"Train Loss: {train_loss:.4f} | "
@@ -290,11 +226,6 @@ for epoch in range(EPOCHS):
         f"Val Loss: {val_loss:.4f} | "
         f"Val Acc: {val_accuracy:.2f}%"
     )
-
-
-    # -------------------------
-    # SAVE BEST MODEL
-    # -------------------------
 
     if val_accuracy > best_val_accuracy:
 
@@ -313,11 +244,6 @@ for epoch in range(EPOCHS):
             f"   --> Best model saved to: "
             f"{MODEL_FILE}"
         )
-
-
-# ============================================================
-# COMPLETE
-# ============================================================
 
 print("\n" + "=" * 60)
 print("TRAINING COMPLETE")

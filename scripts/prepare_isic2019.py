@@ -1,9 +1,3 @@
-"""
-DermaAgent - ISIC 2019 Dataset Splitter & Preparation Pipeline
-Generates reproducible, leakage-aware Train/Val split manifests
-using lesion_id grouping to ensure images of the same lesion never cross splits.
-"""
-
 import sys
 import argparse
 import zipfile
@@ -12,7 +6,6 @@ import pandas as pd
 import numpy as np
 from sklearn.model_selection import GroupShuffleSplit, StratifiedShuffleSplit
 
-# Ensure UTF-8 output on Windows terminal
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -39,11 +32,9 @@ def prepare_dataset(extract_images=False, val_size=0.20, random_state=42):
     df_gt = pd.read_csv(GT_CSV)
     df_meta = pd.read_csv(META_CSV)
 
-    # Merge GroundTruth and Metadata on 'image'
     df = pd.merge(df_gt, df_meta, on="image", how="inner")
     print(f"  - Total merged records: {len(df)}")
 
-    # Determine primary disease class per image
     def get_class(row):
         for col in CLASSES_8:
             if row[col] == 1.0:
@@ -52,18 +43,14 @@ def prepare_dataset(extract_images=False, val_size=0.20, random_state=42):
 
     df["target_class"] = df.apply(get_class, axis=1)
 
-    # Filter out UNK (unknown) samples if any
     valid_mask = df["target_class"].isin(CLASSES_8)
     df_valid = df[valid_mask].copy().reset_index(drop=True)
     print(f"  - Valid 8-class records: {len(df_valid)}")
 
-    # Step 2: Leakage-aware grouping
     print("\n[Step 2/4] Setting up lesion-level grouping to prevent data leakage...")
-    # For images missing lesion_id, assign a unique identifier per image
     df_valid["group_id"] = df_valid["lesion_id"].fillna(df_valid["image"])
     print(f"  - Unique grouping clusters: {df_valid['group_id'].nunique()}")
 
-    # Perform GroupShuffleSplit
     gss = GroupShuffleSplit(n_splits=1, test_size=val_size, random_state=random_state)
     train_idx, val_idx = next(gss.split(df_valid, df_valid["target_class"], df_valid["group_id"]))
 
@@ -73,13 +60,11 @@ def prepare_dataset(extract_images=False, val_size=0.20, random_state=42):
     print(f"  - Training split count  : {len(train_df)} ({len(train_df)/len(df_valid)*100:.1f}%)")
     print(f"  - Validation split count: {len(val_df)} ({len(val_df)/len(df_valid)*100:.1f}%)")
 
-    # Verify 0 leakage between train and val
     train_groups = set(train_df["group_id"])
     val_groups = set(val_df["group_id"])
     overlap_groups = train_groups.intersection(val_groups)
     print(f"  - Lesion overlap between Train and Val: {len(overlap_groups)} (Strict 0-leakage verified)")
 
-    # Step 3: Save Split Manifests
     print("\n[Step 3/4] Saving split manifests to data_raw/ISIC2019...")
     train_manifest = ISIC_DIR / "isic2019_train_split.csv"
     val_manifest = ISIC_DIR / "isic2019_val_split.csv"
@@ -91,7 +76,6 @@ def prepare_dataset(extract_images=False, val_size=0.20, random_state=42):
     print(f"  - Saved: {train_manifest.name}")
     print(f"  - Saved: {val_manifest.name}")
 
-    # Step 4: Optional extraction of ZIP images
     if extract_images:
         print("\n[Step 4/4] Extracting ZIP archive to data_raw/ISIC2019/images...")
         EXTRACTED_DIR.mkdir(parents=True, exist_ok=True)

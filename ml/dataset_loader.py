@@ -1,9 +1,3 @@
-"""
-DermaAgent - PyTorch Dataset Loader for ISIC 2019
-Streams images seamlessly either from an extracted directory OR directly from the ZIP archive.
-Provides class weights computation for handling class imbalance.
-"""
-
 from pathlib import Path
 import io
 import zipfile
@@ -42,10 +36,6 @@ VAL_TRANSFORMS = transforms.Compose([
 ])
 
 class ISIC2019Dataset(Dataset):
-    """
-    PyTorch Dataset for 8-class ISIC 2019 classification.
-    Supports on-the-fly streaming from ZIP or loose files on disk.
-    """
     def __init__(self, manifest_csv, transform=None):
         self.manifest_path = Path(manifest_csv)
         if not self.manifest_path.exists():
@@ -56,11 +46,9 @@ class ISIC2019Dataset(Dataset):
         self.zip_ref = None
         self.use_zip = not (EXTRACTED_DIR.exists() and any(EXTRACTED_DIR.iterdir()))
 
-        # Filter strictly to 8 supported classes
         self.df = self.df[self.df["target_class"].isin(CLASSES_8)].reset_index(drop=True)
 
     def _get_zip(self):
-        # Thread-safe lazy initialization per worker
         if self.zip_ref is None:
             self.zip_ref = zipfile.ZipFile(ZIP_PATH, 'r')
         return self.zip_ref
@@ -74,7 +62,6 @@ class ISIC2019Dataset(Dataset):
         class_name = row["target_class"]
         label = CLASS_TO_IDX[class_name]
 
-        # Load image either from extracted disk or from ZIP stream
         if not self.use_zip:
             img_path = EXTRACTED_DIR / f"{image_id}.jpg"
             if img_path.exists():
@@ -94,7 +81,6 @@ class ISIC2019Dataset(Dataset):
         return image, torch.tensor(label, dtype=torch.long), image_id
 
     def get_class_weights(self):
-        """Computes inverse class frequencies for weighted cross-entropy."""
         counts = self.df["target_class"].value_counts().to_dict()
         total = len(self.df)
         weights = []

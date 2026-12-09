@@ -1,9 +1,3 @@
-"""
-DermaAgent - Multi-Agent Orchestrator
-Coordinates all seven specialized agents, the RAG knowledge retriever, and Grad-CAM
-explainability into a shared-state screening workflow.
-"""
-
 from pathlib import Path
 import sys
 import threading
@@ -26,9 +20,7 @@ from agents.explanation_agent import ExplanationAgent
 from rag.retriever import RAGRetriever
 from gradcam import generate_gradcam
 
-
 class DermaOrchestrator:
-    """Shared-state coordinator for the DermaAgent screening pipeline."""
 
     _instance = None
     _lock = threading.Lock()
@@ -62,13 +54,10 @@ class DermaOrchestrator:
         generate_heatmap=True,
         allow_low_quality=False,
     ):
-        """Execute the full multimodal screening workflow with RAG and Grad-CAM."""
         image_path = Path(image_path)
 
-        # 1. Image Quality Analysis
         image_quality = self.image_quality_agent.process(image_path)
 
-        # 2. Symptom & Context Analysis
         symptom_features = self.symptom_agent.process(
             symptoms=symptoms,
             duration=duration,
@@ -77,7 +66,6 @@ class DermaOrchestrator:
             followup_answers=followup_answers,
         )
 
-        # Halt forced prediction if image quality is unacceptable
         if not image_quality.get("is_acceptable", False) and not allow_low_quality:
             rag_passages = self.rag_retriever.retrieve(
                 query="image quality blurry dark lighting screening limitations",
@@ -90,7 +78,7 @@ class DermaOrchestrator:
                 "reupload_required": True,
                 "image_quality": image_quality,
                 "symptom_analysis": symptom_features,
-                "prediction": None,
+                "prediction": None, 
                 "reliability": {
                     "agent": self.uncertainty_agent.name,
                     "entropy": None,
@@ -136,7 +124,6 @@ class DermaOrchestrator:
                 },
             }
 
-        # 3. Disease Screening + Multimodal Fusion
         screening_out = self.disease_screening_agent.process(
             image_path=image_path,
             model_type=model_type,
@@ -156,7 +143,6 @@ class DermaOrchestrator:
             "mismatch_note": screening_out["mismatch_note"],
         }
 
-        # 4. Uncertainty Assessment
         uncertainty = self.uncertainty_agent.process(
             probabilities=probs_tensor,
             num_classes=screening_out["num_classes"],
@@ -165,14 +151,12 @@ class DermaOrchestrator:
             image_quality=image_quality,
         )
 
-        # 5. Adaptive Follow-up Question Generation
         clinical_questions = self.question_agent.process(
             prediction_result=prediction_summary,
             symptom_features=symptom_features,
             uncertainty_result=uncertainty,
         )
 
-        # 6. Risk & Screening Priority Assessment
         risk_assessment = self.risk_agent.process(
             prediction_result=prediction_summary,
             uncertainty_result=uncertainty,
@@ -180,7 +164,6 @@ class DermaOrchestrator:
             image_quality=image_quality,
         )
 
-        # 7. Grad-CAM Explainability Heatmap
         gradcam_path = None
         if generate_heatmap and model_instance is not None:
             try:
@@ -192,7 +175,6 @@ class DermaOrchestrator:
             except Exception as err:
                 print(f"[WARNING] Grad-CAM generation failed: {err}")
 
-        # 8. RAG Knowledge Retrieval
         query_parts = [
             prediction_summary["disease"],
             " ".join(s.replace("_", " ") for s in symptom_features["normalized_symptoms"]),
@@ -210,7 +192,6 @@ class DermaOrchestrator:
             condition_hint=prediction_summary["disease"],
         )
 
-        # 9. Final Explanation Synthesis
         explainability = self.explanation_agent.process(
             prediction_result=prediction_summary,
             uncertainty_result=uncertainty,
@@ -244,7 +225,6 @@ class DermaOrchestrator:
         symptoms=None,
         patient_context=None,
     ):
-        """Compatibility runner for standalone ml/predict.py calls."""
         patient_context = patient_context or {}
         image_quality = (
             self.image_quality_agent.process(image_path)
@@ -309,7 +289,6 @@ class DermaOrchestrator:
         }
 
     def answer_question(self, question, disease=None, symptom_context=None):
-        """Retrieve relevant RAG passages and answer a user follow-up question about a condition."""
         question_clean = str(question or "").strip()
         symptom_context = symptom_context or {}
         query_parts = [str(disease or "").strip(), question_clean]

@@ -1,7 +1,3 @@
-/* ================================
-   DermaAgent - Global Styles
-================================ */
-
 * {
     margin: 0;
     padding: 0;
@@ -43,20 +39,10 @@ body {
     background: linear-gradient(155deg, #e8f1ff 0%, #f6f9ff 50%, #eaf8f4 100%);
 }
 
-
-/* ================================
-   Main Container
-================================ */
-
 .app-container {
     width: min(1200px, 92%);
     margin: auto;
 }
-
-
-/* ================================
-   Header
-================================ */
 
 .header {
     display: flex;
@@ -118,11 +104,6 @@ body {
     background: #16a34a;
 }
 
-
-/* ================================
-   Hero
-================================ */
-
 .hero {
     padding: 36px 0 34px;
 
@@ -168,11 +149,6 @@ body {
     line-height: 1.7;
 }
 
-
-/* ================================
-   Analysis Grid
-================================ */
-
 .analysis-grid {
     display: grid;
 
@@ -181,11 +157,6 @@ body {
 
     gap: 24px;
 }
-
-
-/* ================================
-   Glass Cards
-================================ */
 
 .card {
     padding: 26px;
@@ -225,11 +196,6 @@ body {
     font-size: 14px;
     line-height: 1.6;
 }
-
-
-/* ================================
-   Upload Area
-================================ */
 
 .upload-area {
     min-height: 310px;
@@ -380,11 +346,6 @@ body {
     font-size: 12px;
 }
 
-
-/* ================================
-   Image Preview
-================================ */
-
 .preview-container {
     display: none;
     margin-top: 18px;
@@ -480,11 +441,6 @@ body {
     border-color: var(--accent);
 }
 
-
-/* ================================
-   Symptoms
-================================ */
-
 .symptoms-grid {
     display: grid;
 
@@ -543,11 +499,6 @@ body {
     font-weight: 600;
 }
 
-
-/* ================================
-   Analyze Button
-================================ */
-
 .analyze-btn {
     width: 100%;
 
@@ -589,11 +540,6 @@ body {
 .analyze-btn:active {
     transform: translateY(0);
 }
-
-
-/* ================================
-   Results
-================================ */
 
 .results-section {
     display: none;
@@ -651,11 +597,6 @@ body {
     line-height: 1.5;
 }
 
-
-/* ================================
-   Top 3
-================================ */
-
 .prediction-row {
     display: flex;
     align-items: center;
@@ -681,11 +622,6 @@ body {
     font-weight: 700;
 }
 
-
-/* ================================
-   Grad-CAM
-================================ */
-
 .gradcam-container {
     min-height: 250px;
 
@@ -710,11 +646,6 @@ body {
     object-fit: contain;
 }
 
-
-/* ================================
-   Footer
-================================ */
-
 footer {
     padding: 50px 0 30px;
 
@@ -735,11 +666,6 @@ footer {
     line-height: 1.6;
 }
 
-
-/* ================================
-   Responsive Design
-================================ */
-
 @media (max-width: 800px) {
 
     .analysis-grid,
@@ -755,7 +681,6 @@ footer {
         font-size: 45px;
     }
 }
-
 
 @media (max-width: 500px) {
 
@@ -787,10 +712,6 @@ footer {
         min-height: 260px;
     }
 }
-
-/* ================================
-   Model Selector & Badges
-================================ */
 
 .header-controls {
     display: flex;
@@ -884,10 +805,6 @@ footer {
     background: var(--accent);
     transition: width 0.5s ease;
 }
-
-/* ================================
-   Image Quality, Risk & Questions
-================================ */
 
 .quality-card {
     background: #ffffff;
@@ -987,11 +904,6 @@ footer {
     color: var(--text-secondary);
     font-style: italic;
 }
-
-
-/* ============================================================
-   Live Camera Viewfinder Modal
-   ============================================================ */
 
 .camera-modal-overlay {
     position: fixed;
@@ -1100,7 +1012,6 @@ footer {
     animation: fadeIn 0.2s ease;
 }
 
-/* Framing Reticle */
 .camera-reticle {
     position: absolute;
     inset: 24px;
@@ -1217,7 +1128,6 @@ footer {
     opacity: 0.85;
 }
 
-/* Controls Bar */
 .camera-controls-bar {
     padding: 18px 24px;
     background: #f8fafc;
@@ -1343,7 +1253,6 @@ footer {
     background: #1d4ed8;
 }
 
-/* Animations */
 @keyframes cameraModalFadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -1363,10 +1272,6 @@ footer {
     0% { transform: scale(1); opacity: 0.6; }
     100% { transform: scale(1.15); opacity: 0; }
 }
-
-/* ============================================================
-   Mobile & Tablet Responsiveness
-   ============================================================ */
 
 @media (max-width: 640px) {
     .upload-options {
@@ -1395,13 +1300,6 @@ footer {
         padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
     }
 }
-
-
-
-
-/* ================================
-   Multimodal Context Inputs
-================================ */
 
 .context-fields {
     display: grid;
@@ -1454,10 +1352,6 @@ footer {
     resize: vertical;
     min-height: 66px;
 }
-
-/* ================================
-   RAG Knowledge & Explanation Cards
-================================ */
 
 .explanation-summary-box {
     padding: 16px;
@@ -1526,10 +1420,6 @@ footer {
 .qa-response-box {
     margin-top: 12px;
 }
-
-/* ================================
-   Interactive Follow-up & History
-================================ */
 
 .followup-select {
     margin-top: 8px;

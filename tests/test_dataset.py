@@ -1,9 +1,3 @@
-"""
-DermaAgent - HAM10000 Dataset Validation & Split Integrity Tests
-Validates HAM10000 raw files, 7-class taxonomy, 0-leakage lesion-level splits,
-class weights, and expandable registry consistency.
-"""
-
 import json
 from pathlib import Path
 import pandas as pd
@@ -14,9 +8,7 @@ HAM_DIR = PROJECT_ROOT / "data_raw" / "HAM10000"
 SPLIT_DIR = PROJECT_ROOT / "dataset_real"
 HAM_CLASSES = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]
 
-
 def test_ham10000_raw_files_exist():
-    """Verify presence of HAM10000 metadata and image folders."""
     meta_csv = HAM_DIR / "HAM10000_metadata.csv"
     part1 = HAM_DIR / "HAM10000_images_part_1"
     part2 = HAM_DIR / "HAM10000_images_part_2"
@@ -28,9 +20,7 @@ def test_ham10000_raw_files_exist():
     assert len(df) == 10015, f"Expected 10015 rows, got {len(df)}"
     assert sorted(df["dx"].unique().tolist()) == sorted(HAM_CLASSES)
 
-
 def test_ham10000_zero_leakage_splits():
-    """Verify 0 image overlap and 0 lesion_id leakage across train, val, and test splits."""
     meta_csv = HAM_DIR / "HAM10000_metadata.csv"
     df = pd.read_csv(meta_csv)
     img_to_lesion = dict(zip(df["image_id"], df["lesion_id"]))
@@ -51,9 +41,7 @@ def test_ham10000_zero_leakage_splits():
         assert len(img_splits[s1] & img_splits[s2]) == 0, f"Image overlap between {s1} and {s2}"
         assert len(lesion_splits[s1] & lesion_splits[s2]) == 0, f"Lesion leakage between {s1} and {s2}"
 
-
 def test_ham10000_model_and_weights_exist():
-    """Verify HAM10000 checkpoint, class weights, and registry alignment."""
     weights_path = PROJECT_ROOT / "model" / "class_weights.pt"
     model_path = PROJECT_ROOT / "model" / "skin_model.pth"
     registry_path = PROJECT_ROOT / "configs" / "registry.json"

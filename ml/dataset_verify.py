@@ -1,9 +1,3 @@
-"""
-DermaAgent - Dataset Verification & Health Check Script
-Scans train/val/test folders, checks image integrity, counts per class,
-and outputs dataset statistics with visualization plot.
-"""
-
 import os
 import sys
 import matplotlib.pyplot as plt
@@ -16,7 +10,6 @@ if hasattr(sys.stdout, 'reconfigure'):
 from dataset_config import DATASET_DIR, TRAIN_DIR, VAL_DIR, TEST_DIR, CLASS_NAMES, DISEASE_CLASSES
 
 def verify_dataset():
-    """Verify dataset integrity, check corrupted images, and compute split statistics."""
     print("==================================================")
     print("[INFO] DermaAgent Dataset Verification & Health Check")
     print("==================================================")
@@ -44,7 +37,7 @@ def verify_dataset():
                 fpath = os.path.join(cls_folder, fname)
                 try:
                     with Image.open(fpath) as img:
-                        img.verify()  # Verify image integrity
+                        img.verify()
                     valid_files += 1
                 except Exception as e:
                     print(f"[ERROR] Corrupt image found: {fpath} ({e})")
@@ -75,13 +68,11 @@ def verify_dataset():
     print(f" Total Classes         : {len(CLASS_NAMES)}")
     print("--------------------------------------------------")
     
-    # Plot dataset distribution graph
     plot_distribution(pivot_df)
     
     return pivot_df
 
 def plot_distribution(pivot_df):
-    """Generates and saves a bar chart of class distribution across train/val/test splits."""
     plt.figure(figsize=(10, 5))
     plot_data = pivot_df.drop(columns=["Total"], errors="ignore")
     plot_data.plot(kind="bar", stacked=True, color=["#4F46E5", "#10B981", "#F59E0B"], figsize=(10, 5))

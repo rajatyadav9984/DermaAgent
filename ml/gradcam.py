@@ -1,8 +1,3 @@
-"""
-DermaAgent - Grad-CAM Visual Explainability
-Generates class-activation heatmaps overlaid on the original skin lesion image.
-"""
-
 from pathlib import Path
 import matplotlib
 
@@ -35,7 +30,6 @@ _default_model = None
 activations = None
 gradients = None
 
-
 def _get_default_model():
     global _default_model
     if _default_model is not None:
@@ -55,19 +49,15 @@ def _get_default_model():
     _default_model = loaded
     return _default_model
 
-
 def forward_hook(module, inputs, output):
     global activations
     activations = output
-
 
 def backward_hook(module, grad_input, grad_output):
     global gradients
     gradients = grad_output[0]
 
-
 def generate_gradcam(image_path, model_instance=None, class_names=None):
-    """Generate and save a Grad-CAM overlay image for the predicted class."""
     global activations, gradients
     activations = None
     gradients = None
@@ -126,7 +116,6 @@ def generate_gradcam(image_path, model_instance=None, class_names=None):
     finally:
         forward_handle.remove()
         backward_handle.remove()
-
 
 if __name__ == "__main__":
     print(f"[INFO] Device: {DEVICE}")

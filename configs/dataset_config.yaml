@@ -1,4 +1,3 @@
-# DermaAgent - Dataset Configuration File (HAM10000 7-Class)
 dataset:
   name: "HAM10000"
   random_seed: 42

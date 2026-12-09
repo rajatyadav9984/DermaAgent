@@ -1,18 +1,9 @@
-"""
-DermaAgent - Adaptive Follow-up Question Agent
-Generates targeted clinical follow-up questions based on missing patient context
-(duration, body area, evolution), reported symptoms, and model uncertainty.
-"""
-
-
 class QuestionAgent:
-    """Formulates short follow-up questions to refine incomplete or uncertain screening context."""
 
     def __init__(self):
         self.name = "QuestionAgent"
 
     def process(self, prediction_result=None, symptom_features=None, uncertainty_result=None, symptoms=None, patient_context=None):
-        """Generate targeted follow-up questions with interactive answer fields."""
         symptom_features = symptom_features or {}
         patient_context = patient_context or {}
         uncertainty_result = uncertainty_result or {}
@@ -137,7 +128,6 @@ class QuestionAgent:
             "followup_recommended": needs_followup or len(missing_info) > 0,
             "summary_prompt": summary_prompt,
         }
-
 
 if __name__ == "__main__":
     agent = QuestionAgent()

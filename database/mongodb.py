@@ -1,10 +1,3 @@
-"""
-DermaAgent - MongoDB Screening History Store
-Connects to MongoDB via pymongo when a local/remote MongoDB instance is available,
-and falls back to a local JSON store (database/screening_history.json) when MongoDB
-is unavailable so screening history always works reliably.
-"""
-
 from datetime import datetime, timezone
 import json
 import os
@@ -23,9 +16,7 @@ except ImportError:
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_FALLBACK_FILE = PROJECT_ROOT / "database" / "screening_history.json"
 
-
 class ScreeningDatabase:
-    """Thread-safe persistence manager for screening history and follow-up updates."""
 
     _instance = None
     _init_lock = threading.Lock()
@@ -49,7 +40,6 @@ class ScreeningDatabase:
             return cls._instance
 
     def _connect_mongo(self):
-        """Attempt short-timeout MongoDB connection; fall back cleanly if offline."""
         if not HAS_PYMONGO:
             self.storage_backend = "json_fallback"
             return
@@ -82,7 +72,6 @@ class ScreeningDatabase:
         )
 
     def save_screening(self, record):
-        """Persist a screening session and return the saved record summary."""
         screening_id = record.get("screening_id") or f"scr_{uuid.uuid4().hex[:10]}"
         user_id = record.get("user_id") or f"anon_{uuid.uuid4().hex[:8]}"
         timestamp = record.get("timestamp") or datetime.now(timezone.utc).isoformat()
@@ -124,7 +113,6 @@ class ScreeningDatabase:
         return {"screening_id": screening_id, "storage_backend": "json_fallback"}
 
     def get_recent_screenings(self, limit=20):
-        """Return recent screening records ordered newest first."""
         limit = max(1, min(int(limit), 100))
 
         if self.storage_backend == "mongodb" and self.collection is not None:
@@ -139,7 +127,6 @@ class ScreeningDatabase:
             return records[:limit]
 
     def get_screening_by_id(self, screening_id):
-        """Fetch a single screening record by screening_id."""
         if not screening_id:
             return None
 
@@ -156,7 +143,6 @@ class ScreeningDatabase:
         return None
 
     def update_followup(self, screening_id, followup_answers, updated_summary=None):
-        """Update an existing screening record with follow-up answers and refined output."""
         if not screening_id:
             return False
 
@@ -194,7 +180,6 @@ class ScreeningDatabase:
         return False
 
     def health_status(self):
-        """Return active storage backend and total stored record count."""
         total = len(self.get_recent_screenings(limit=100))
         return {
             "backend": self.storage_backend,
@@ -202,11 +187,8 @@ class ScreeningDatabase:
             "stored_records": total,
         }
 
-
 def get_database():
-    """Return singleton ScreeningDatabase instance."""
     return ScreeningDatabase.get_instance()
-
 
 if __name__ == "__main__":
     db = ScreeningDatabase()

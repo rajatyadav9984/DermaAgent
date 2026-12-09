@@ -1,10 +1,3 @@
-"""
-DermaAgent - HAM10000 Dataset Downloader & Organizer
-Downloads the 10,015 image HAM10000 benchmark dataset from Kaggle/Dataverse,
-reads HAM10000_metadata.csv, performs patient-level (lesion_id) train/val/test splitting
-to prevent data leakage, and organizes images into dataset/train, dataset/val, dataset/test.
-"""
-
 import os
 import sys
 import shutil
@@ -12,7 +5,6 @@ import pandas as pd
 from pathlib import Path
 from sklearn.model_selection import train_test_split
 
-# Ensure UTF-8 console output on Windows
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -51,7 +43,6 @@ def organize_ham10000():
     df = pd.read_csv(metadata_path)
     print(f"[INFO] Loaded metadata. Total image entries: {len(df)}")
 
-    # Patient-level split based on lesion_id to prevent data leakage
     lesions = df[['lesion_id', 'dx']].drop_duplicates()
     
     train_lesions, test_lesions = train_test_split(
@@ -71,7 +62,6 @@ def organize_ham10000():
 
     splits = {'train': train_df, 'val': val_df, 'test': test_df}
 
-    # Locate image files across part_1, part_2 or images/ subfolders
     image_paths = {}
     for img_file in DATA_RAW_DIR.rglob("*.jpg"):
         image_paths[img_file.stem] = img_file

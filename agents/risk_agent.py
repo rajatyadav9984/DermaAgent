@@ -1,23 +1,14 @@
-"""
-DermaAgent - Risk & Screening Priority Agent
-Assigns project-defined screening priority levels (Low, Moderate, High) from
-predicted category, multimodal symptoms, uncertainty, and image quality.
-"""
-
 MALIGNANT_CLASSES = {"MEL", "MELANOMA", "BCC"}
 PRECANCEROUS_CLASSES = {"AKIEC"}
 BENIGN_CLASSES = {"NV", "BKL", "DF", "VASC"}
 ALARM_SYMPTOMS = {"bleeding", "change_in_size", "change_in_color", "crusting"}
 
-
 class RiskAgent:
-    """Computes transparent rule-based screening priority and guidance."""
 
     def __init__(self):
         self.name = "RiskAgent"
 
     def process(self, prediction_result=None, uncertainty_result=None, symptom_features=None, symptoms=None, image_quality=None):
-        """Return screening priority, reasoning, urgency timeline, and disclaimer."""
         prediction_result = prediction_result or {}
         uncertainty_result = uncertainty_result or {}
         symptom_features = symptom_features or {}
@@ -134,7 +125,6 @@ class RiskAgent:
                 "It does not provide medical diagnoses and is not a substitute for professional medical advice."
             ),
         }
-
 
 if __name__ == "__main__":
     agent = RiskAgent()

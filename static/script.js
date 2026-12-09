@@ -1,7 +1,3 @@
-// ============================================================
-// DermaAgent - Frontend API Integration & Multimodal Screening UI
-// ============================================================
-
 document.addEventListener('DOMContentLoaded', () => {
     const uploadArea = document.getElementById('uploadArea');
     const imageInput = document.getElementById('imageInput');
@@ -16,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const previewSourceTag = document.getElementById('previewSourceTag');
     const previewFileInfo = document.getElementById('previewFileInfo');
 
-    // Live Camera Modal Elements
     const cameraModal = document.getElementById('cameraModal');
     const closeCameraBtn = document.getElementById('closeCameraBtn');
     const cancelCameraBtn = document.getElementById('cancelCameraBtn');
@@ -96,7 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return div.innerHTML;
     }
 
-    // Device File Upload Handler
     if (computerUploadBtn && imageInput) {
         computerUploadBtn.addEventListener('click', (e) => {
             e.preventDefault();
@@ -105,7 +99,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Live Camera Scanner
     if (cameraUploadBtn) {
         cameraUploadBtn.addEventListener('click', (e) => {
             e.preventDefault();
@@ -259,7 +252,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Drag & Drop handlers
     if (uploadArea) {
         ['dragenter', 'dragover'].forEach(eventName => {
             uploadArea.addEventListener(eventName, (e) => {
@@ -352,7 +344,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Primary Screening Submit
     if (analyzeBtn) {
         analyzeBtn.addEventListener('click', async () => {
             const fileToUpload = selectedFile || (imageInput && imageInput.files[0]) || (cameraInput && cameraInput.files[0]);
@@ -403,7 +394,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Follow-up Re-Evaluation Submit
     if (submitFollowupBtn) {
         submitFollowupBtn.addEventListener('click', async () => {
             if (!lastScreeningId) return;
@@ -531,7 +521,6 @@ document.addEventListener('DOMContentLoaded', () => {
             reliabilityAdvisory.textContent = `${rel.advisory}${marginText}`;
         }
 
-        // Plain-language Explanation Summary
         if (explanationSummary && exp) {
             explanationSummary.textContent = exp.summary || '';
         }
@@ -539,7 +528,6 @@ document.addEventListener('DOMContentLoaded', () => {
             explanationLimitations.textContent = exp.limitations || '';
         }
 
-        // RAG Retrieved Knowledge Passages
         if (ragContainer) {
             const passages = data.rag_knowledge || (exp && exp.rag_passages) || [];
             if (passages.length === 0) {
@@ -557,7 +545,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Top-3 Predictions
         if (top3Container && pred && pred.top3) {
             top3Container.innerHTML = '';
             pred.top3.forEach((item, index) => {
@@ -584,7 +571,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Grad-CAM Image
         if (gradcamImage && exp) {
             if (exp.gradcam_available && exp.gradcam_url) {
                 gradcamImage.src = exp.gradcam_url;
@@ -594,7 +580,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Image Quality Card
         const qualityContainer = document.getElementById('qualityContainer');
         if (qualityContainer && data.image_quality) {
             const iq = data.image_quality;
@@ -621,7 +606,6 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         }
 
-        // Risk Assessment Card
         const riskContainer = document.getElementById('riskContainer');
         if (riskContainer && data.risk_assessment) {
             const ra = data.risk_assessment;
@@ -649,7 +633,6 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         }
 
-        // Adaptive Follow-up Questions
         const questionsContainer = document.getElementById('questionsContainer');
         const questionsSummaryPrompt = document.getElementById('questionsSummaryPrompt');
         if (questionsContainer && data.clinical_questions) {
@@ -764,7 +747,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Interactive RAG Question-Answer Section
     async function submitRagQuestion() {
         if (!qaInput || !qaResponseBox) return;
         const question = qaInput.value.trim();

@@ -1,9 +1,3 @@
-"""
-DermaAgent - ISIC 2019 8-Class Skin Disease Model Training Pipeline
-Trains a ResNet18 classifier on ISIC 2019 (MEL, NV, BCC, AK, BKL, DF, VASC, SCC)
-without touching the existing HAM10000 real_skin_disease_model.pth checkpoint.
-"""
-
 from pathlib import Path
 import sys
 import time
@@ -19,7 +13,6 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Ensure UTF-8 output on Windows terminal
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -38,7 +31,6 @@ from dataset_loader import get_dataloaders, CLASSES_8, CLASS_TO_IDX
 TARGET_CHECKPOINT = MODEL_DIR / "isic2019_skin_disease_model.pth"
 
 def build_model(num_classes=8, use_ham_backbone=True):
-    """Initializes ResNet18 transfer learning backbone with 8-class head."""
     model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
     
     ham_path = MODEL_DIR / "real_skin_disease_model.pth"
@@ -47,7 +39,6 @@ def build_model(num_classes=8, use_ham_backbone=True):
             print(f"[INFO] Initializing dermoscopy representations from {ham_path.name}...")
             cp = torch.load(ham_path, map_location="cpu", weights_only=False)
             sd = cp["model_state_dict"] if isinstance(cp, dict) and "model_state_dict" in cp else cp
-            # Filter out fc layer to adapt from 7 classes to 8 classes
             sd_filtered = {k: v for k, v in sd.items() if not k.startswith("fc.")}
             model.load_state_dict(sd_filtered, strict=False)
             print("[SUCCESS] Pre-trained dermoscopy backbone weights transferred successfully!")
@@ -87,7 +78,6 @@ def plot_and_save_confusion_matrix(y_true, y_pred, save_path):
     plt.close(fig)
 
 def verify_checkpoint_reload(checkpoint_path, device):
-    """Verifies that the saved checkpoint can be reloaded and forward passed cleanly."""
     print(f"\n[VERIFY] Testing checkpoint reloadability from {checkpoint_path.name}...")
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
     assert "model_state_dict" in checkpoint, "Missing model_state_dict in checkpoint!"
@@ -99,7 +89,6 @@ def verify_checkpoint_reload(checkpoint_path, device):
     model.to(device)
     model.eval()
 
-    # Forward dummy tensor to ensure computation graph integrity
     dummy_input = torch.randn(1, 3, 224, 224, device=device)
     with torch.no_grad():
         out = model(dummy_input)
@@ -123,7 +112,6 @@ def train(epochs=10, batch_size=32, lr=1e-4, num_workers=0, smoke_test=False, ma
         max_val_batches = max_val_batches or 2
         print(f"[INFO] Smoke test active: limiting to {max_train_batches} train batches, {max_val_batches} val batches.")
 
-    # Build DataLoaders
     print("\n[INFO] Loading training and validation sets...")
     train_loader, val_loader, class_weights = get_dataloaders(
         batch_size=batch_size,
@@ -173,7 +161,6 @@ def train(epochs=10, batch_size=32, lr=1e-4, num_workers=0, smoke_test=False, ma
         scheduler.step()
         epoch_train_loss = running_loss / max(1, total_train)
 
-        # Validation phase
         model.eval()
         running_val_loss = 0.0
         val_preds = []
@@ -209,7 +196,6 @@ def train(epochs=10, batch_size=32, lr=1e-4, num_workers=0, smoke_test=False, ma
 
         print(f"\n[Epoch {epoch:02d}/{epochs:02d}] ({elapsed:.1f}s) Train Loss: {epoch_train_loss:.4f} | Val Loss: {epoch_val_loss:.4f} | Val Acc: {val_acc*100:.2f}% | Val Macro-F1: {val_f1:.4f}")
 
-        # Save checkpoint if best F1 achieved (or in smoke test / first epoch)
         if val_f1 >= best_val_f1 or epoch == 1:
             best_val_f1 = val_f1
             MODEL_DIR.mkdir(parents=True, exist_ok=True)
@@ -224,10 +210,8 @@ def train(epochs=10, batch_size=32, lr=1e-4, num_workers=0, smoke_test=False, ma
             }, TARGET_CHECKPOINT)
             print(f"  [BEST] Checkpoint saved to {TARGET_CHECKPOINT.name} (Val Macro-F1: {val_f1:.4f})")
 
-    # Verify saved checkpoint reloadability
     verify_checkpoint_reload(TARGET_CHECKPOINT, device)
 
-    # Generate final evaluation report & confusion matrix
     cm_path = RESULTS_DIR / "confusion_matrix" / "isic2019_confusion_matrix.png"
     plot_and_save_confusion_matrix(val_targets, val_preds, cm_path)
 

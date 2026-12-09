@@ -1,10 +1,3 @@
-"""
-DermaAgent - Improved HAM10000 Training Pipeline
-Addresses class-imbalance distortion using smoothed power-law class weights,
-label smoothing, stronger dermoscopy augmentations, CosineAnnealingLR, and
-validation-only model selection (never touching the held-out test set).
-"""
-
 import argparse
 from pathlib import Path
 import time
@@ -28,15 +21,12 @@ IMAGE_SIZE = 224
 MEAN = [0.485, 0.456, 0.406]
 STD = [0.229, 0.224, 0.225]
 
-
 def compute_smoothed_weights(targets, num_classes, alpha=0.35):
-    """Compute smoothed inverse-frequency weights (1/N^alpha) normalized to mean 1.0."""
     counts = np.bincount(targets, minlength=num_classes).astype(np.float64)
     counts = np.maximum(counts, 1.0)
     raw = (counts.sum() / counts) ** alpha
     normalized = raw / raw.mean()
     return torch.tensor(normalized, dtype=torch.float32)
-
 
 def evaluate_val(model, loader, criterion, device, use_tta=False):
     model.eval()
@@ -69,7 +59,6 @@ def evaluate_val(model, loader, criterion, device, use_tta=False):
     acc = accuracy_score(all_labels, all_preds) * 100.0
     macro_f1 = f1_score(all_labels, all_preds, average="macro", zero_division=0) * 100.0
     return avg_loss, acc, macro_f1
-
 
 def train(epochs=4, batch_size=32, lr=8e-5, alpha=0.25, label_smoothing=0.05, freeze_mode="layer2"):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -164,7 +153,6 @@ def train(epochs=4, batch_size=32, lr=8e-5, alpha=0.25, label_smoothing=0.05, fr
             flush=True,
         )
 
-        # Save best checkpoint strictly based on validation performance
         if (val_acc > best_val_acc) or (abs(val_acc - best_val_acc) < 0.25 and val_f1 > best_val_f1):
             best_val_acc = val_acc
             best_val_f1 = val_f1
@@ -180,12 +168,10 @@ def train(epochs=4, batch_size=32, lr=8e-5, alpha=0.25, label_smoothing=0.05, fr
             )
             print(f"  [SAVED] Best val checkpoint -> {OUT_MODEL_PATH.name} (Val Acc={best_val_acc:.2f}%, Macro-F1={best_val_f1:.2f}%)", flush=True)
 
-    # Final validation TTA check on best saved checkpoint
     best_ckpt = torch.load(OUT_MODEL_PATH, map_location=device, weights_only=False)
     model.load_state_dict(best_ckpt["model_state_dict"])
     _, tta_acc, tta_f1 = evaluate_val(model, val_loader, criterion, device, use_tta=True)
     print(f"[FINAL VAL] Best Plain: {best_val_acc:.2f}% (F1={best_val_f1:.2f}%) | TTA-4: {tta_acc:.2f}% (F1={tta_f1:.2f}%)", flush=True)
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

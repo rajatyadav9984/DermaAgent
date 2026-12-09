@@ -1,8 +1,3 @@
-"""
-DermaAgent - Dataset Configuration & Class Mapping
-Defines target skin condition classes, descriptions, and dataset directory paths.
-"""
-
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -12,7 +7,6 @@ TRAIN_DIR = os.path.join(DATASET_DIR, "train")
 VAL_DIR = os.path.join(DATASET_DIR, "val")
 TEST_DIR = os.path.join(DATASET_DIR, "test")
 
-# Target Skin Disease Classes (Based on HAM10000 / ISIC standard taxonomy)
 DISEASE_CLASSES = {
     "akiec": {
         "full_name": "Actinic Keratosis / Bowen's Disease",

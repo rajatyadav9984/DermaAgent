@@ -1,9 +1,3 @@
-"""
-DermaAgent - Multimodal Model Training Script
-Trains MultimodalDermaModel on Image + Symptom Features jointly,
-computes Loss & Accuracy, and saves best model checkpoint to model/multimodal_skin_disease_model.pth.
-"""
-
 import os
 import sys
 from pathlib import Path
@@ -11,14 +5,12 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 
-# Ensure UTF-8 console output on Windows
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
 from multimodal_dataloader import get_multimodal_dataloaders
 from multimodal_model import MultimodalDermaModel
 
-# Path settings
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_SAVE_DIR = PROJECT_ROOT / "model"
 MODEL_SAVE_PATH = MODEL_SAVE_DIR / "multimodal_skin_disease_model.pth"
@@ -26,15 +18,12 @@ MODEL_SAVE_PATH = MODEL_SAVE_DIR / "multimodal_skin_disease_model.pth"
 NUM_EPOCHS = 5
 LEARNING_RATE = 1e-4
 
-
 def train_multimodal_model():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"[INFO] Using compute device: {device}")
 
-    # Load DataLoaders
     train_loader, val_loader, _ = get_multimodal_dataloaders(batch_size=32)
 
-    # Initialize Multimodal Model
     model = MultimodalDermaModel().to(device)
 
     criterion = nn.CrossEntropyLoss()
@@ -47,9 +36,6 @@ def train_multimodal_model():
     print("==================================================")
 
     for epoch in range(1, NUM_EPOCHS + 1):
-        # ------------------------------------------------
-        # Training Phase
-        # ------------------------------------------------
         model.train()
         running_train_loss = 0.0
         correct_train_preds = 0
@@ -75,9 +61,6 @@ def train_multimodal_model():
         epoch_train_loss = running_train_loss / total_train_samples
         epoch_train_acc = (correct_train_preds / total_train_samples) * 100.0
 
-        # ------------------------------------------------
-        # Validation Phase
-        # ------------------------------------------------
         model.eval()
         running_val_loss = 0.0
         correct_val_preds = 0
@@ -106,7 +89,6 @@ def train_multimodal_model():
             f"Val Loss: {epoch_val_loss:.4f} | Val Acc: {epoch_val_acc:.2f}%"
         )
 
-        # Save Best Checkpoint
         if epoch_val_acc >= best_val_acc:
             best_val_acc = epoch_val_acc
             os.makedirs(MODEL_SAVE_DIR, exist_ok=True)
@@ -122,7 +104,6 @@ def train_multimodal_model():
     print("\n==================================================")
     print(f"[SUCCESS] Multimodal training complete! Best Val Acc: {best_val_acc:.2f}%")
     print("==================================================")
-
 
 if __name__ == "__main__":
     train_multimodal_model()

@@ -1,11 +1,3 @@
-"""
-DermaAgent - FAISS-Backed RAG Knowledge Retriever
-Loads curated dermatology screening documents from rag/documents/, chunks them
-into passages, generates L2-normalized dense vector embeddings (TF-IDF + SVD),
-indexes them in a FAISS IndexFlatIP vector database, and retrieves traceable
-passages for the ExplanationAgent.
-"""
-
 from pathlib import Path
 import re
 import numpy as np
@@ -35,9 +27,7 @@ CONDITION_FILE_HINTS = {
     "VASC": "vascular_lesion.md",
 }
 
-
 class RAGRetriever:
-    """FAISS-indexed vector retriever over curated dermatology knowledge documents."""
 
     def __init__(self, docs_dir=None, embedding_dim=32, max_chunk_words=120):
         self.docs_dir = Path(docs_dir) if docs_dir else DEFAULT_DOCS_DIR
@@ -70,7 +60,6 @@ class RAGRetriever:
         return parts
 
     def _parse_document_chunks(self, file_path):
-        """Preprocess and split a markdown/text document into traceable chunks."""
         raw_text = file_path.read_text(encoding="utf-8")
         lines = raw_text.splitlines()
 
@@ -125,7 +114,6 @@ class RAGRetriever:
         return arr / norms
 
     def _build_index(self):
-        """Chunk documents, generate dense embeddings, and populate FAISS IndexFlatIP."""
         self.chunks = []
         if not self.docs_dir.exists():
             return
@@ -170,14 +158,9 @@ class RAGRetriever:
             self.vector_backend = "numpy_fallback"
 
     def document_count(self):
-        """Return total number of unique source files indexed."""
         return len({c["source_file"] for c in self.chunks})
 
     def retrieve(self, query, top_k=3, condition_hint=None):
-        """
-        Retrieve top_k relevant passages using FAISS dense vector similarity
-        combined with lexical TF-IDF matching and optional condition hints.
-        """
         if not self.chunks or self.vectorizer is None or self.tfidf_matrix is None:
             return []
 
@@ -241,7 +224,6 @@ class RAGRetriever:
                 break
 
         return results
-
 
 if __name__ == "__main__":
     retriever = RAGRetriever()

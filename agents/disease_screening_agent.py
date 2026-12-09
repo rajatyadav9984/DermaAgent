@@ -1,10 +1,3 @@
-"""
-DermaAgent - Disease Screening Agent
-Manages the expandable disease/model registry (configs/registry.json), loads the
-HAM10000 7-class ResNet18 model (model/skin_model.pth), executes 4-view TTA
-image inference, and performs multimodal fusion with symptom compatibility scores.
-"""
-
 import json
 from pathlib import Path
 import sys
@@ -41,9 +34,7 @@ INFERENCE_TRANSFORMS = transforms.Compose([
 
 BENIGN_SET = {"NV", "BKL", "DF", "VASC"}
 
-
 class DiseaseScreeningAgent:
-    """Runs HAM10000 CNN skin lesion screening and multimodal evidence fusion."""
 
     _instance = None
     _lock = threading.Lock()
@@ -94,7 +85,6 @@ class DiseaseScreeningAgent:
         return primary if primary.exists() else fallback
 
     def _load_baseline_model(self):
-        """Load and cache the 7-class HAM10000 ResNet18 model."""
         model_cfg = self.registry.get("model_registry", {}).get("ham10000_resnet18", {})
         classes = model_cfg.get("classes", HAM_CLASSES)
         model_path = self._resolve_model_path()
@@ -117,10 +107,6 @@ class DiseaseScreeningAgent:
         self.models["ham10000"] = model
 
     def _fuse_multimodal(self, image_probs, class_names, symptom_features):
-        """
-        Combine image probabilities with symptom compatibility scores and preserve
-        disagreements between visual and symptom streams.
-        """
         if not symptom_features or not symptom_features.get("normalized_symptoms"):
             return image_probs, "Image-Only (No Symptoms Provided)", None
 
@@ -156,7 +142,6 @@ class DiseaseScreeningAgent:
         return fused, alignment, mismatch_note
 
     def process(self, image_path, model_type="ham10000", symptom_features=None, use_tta=True):
-        """Run HAM10000 ResNet18 screening (with 4-view TTA) and multimodal fusion."""
         image_path = Path(image_path)
         if not image_path.exists():
             raise FileNotFoundError(f"Image not found: {image_path}")
@@ -218,7 +203,6 @@ class DiseaseScreeningAgent:
             "_model_instance": model,
             "_class_names": class_names,
         }
-
 
 if __name__ == "__main__":
     agent = DiseaseScreeningAgent.get_instance()

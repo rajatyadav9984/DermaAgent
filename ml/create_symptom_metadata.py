@@ -1,17 +1,9 @@
-"""
-DermaAgent - Symptom Metadata Generator
-Scans dataset/train, dataset/val, and dataset/test folders,
-generates symptom metadata for each image (for demonstration pipeline),
-and saves dataset/symptoms_metadata.csv.
-"""
-
 import os
 import sys
 import random
 import pandas as pd
 from pathlib import Path
 
-# Ensure UTF-8 console output on Windows
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -19,7 +11,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATASET_DIR = PROJECT_ROOT / "dataset"
 CSV_PATH = DATASET_DIR / "symptoms_metadata.csv"
 
-# Disease-typical symptom probability profiles for synthetic metadata generation
 DISEASE_SYMPTOM_PROBS = {
     "akiec": {"itching": 0.6, "redness": 0.8, "scaling": 0.9, "crusting": 0.5},
     "bcc":   {"redness": 0.7, "bleeding": 0.6, "crusting": 0.4, "change_in_size": 0.7},
@@ -58,7 +49,6 @@ def generate_symptom_metadata():
             for img_file in class_dir.glob("*.[jJ][pP][gG]"):
                 rel_path = img_file.relative_to(PROJECT_ROOT).as_posix()
                 
-                # Sample symptoms based on class probabilities
                 symptom_vals = {}
                 for sym in SYMPTOM_COLUMNS:
                     prob = prob_profile.get(sym, 0.1)

@@ -1,17 +1,9 @@
-"""
-DermaAgent - ISIC 2019 Dataset Verification & Overlap Analysis
-Validates CSV files, ZIP archive integrity, image ID matching,
-class distributions, and HAM10000 overlap.
-Generates results/isic2019_dataset_validation_report.md
-"""
-
 from pathlib import Path
 import sys
 import zipfile
 import pandas as pd
 import numpy as np
 
-# Ensure UTF-8 output on Windows terminal
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -42,7 +34,6 @@ def run_validation():
     report_lines.append(f"**Generated at**: Automated System Verification\n")
     report_lines.append(f"**Dataset Location**: `{ISIC_DIR}`\n\n")
 
-    # 1. Check file existence
     print("\n[Step 1/6] Checking required files existence...")
     files_status = {
         "GroundTruth CSV": GT_CSV.exists(),
@@ -64,17 +55,14 @@ def run_validation():
         print("[ERROR] Required dataset files are missing!")
         return
 
-    # 2. Inspect Ground Truth CSV
     print("\n[Step 2/6] Validating Ground Truth CSV...")
     df_gt = pd.read_csv(GT_CSV)
     print(f"  - Ground Truth rows: {len(df_gt)}")
     print(f"  - Columns: {list(df_gt.columns)}")
 
-    # Check duplicates in image IDs
     dup_gt = df_gt['image'].duplicated().sum()
     print(f"  - Duplicate image IDs in Ground Truth: {dup_gt}")
 
-    # Inspect class counts
     class_cols = [c for c in df_gt.columns if c != 'image']
     class_counts = {}
     for col in class_cols:
@@ -105,7 +93,6 @@ def run_validation():
         desc = desc_map.get(col, "Other")
         report_lines.append(f"| **{col}** | {desc} | {cnt} | {pct:.2f}% |\n")
 
-    # 3. Inspect Metadata CSV
     print("\n[Step 3/6] Validating Metadata CSV...")
     df_meta = pd.read_csv(META_CSV)
     print(f"  - Metadata rows: {len(df_meta)}")
@@ -122,7 +109,6 @@ def run_validation():
     report_lines.append(f"- **Unique Lesion Clusters**: {df_meta['lesion_id'].nunique()}\n")
     report_lines.append("> [!IMPORTANT]\n> When splitting into Train and Validation sets, lesions with the same `lesion_id` must stay in the same split to prevent **data leakage**.\n\n")
 
-    # 4. Check ZIP Archive Content and IDs
     print("\n[Step 4/6] Inspecting ZIP Archive image entries...")
     with zipfile.ZipFile(ZIP_FILE, 'r') as zf:
         zip_entries = [Path(n).name for n in zf.namelist() if n.lower().endswith('.jpg')]
@@ -147,7 +133,6 @@ def run_validation():
     report_lines.append(f"- **Missing in Metadata**: {len(missing_in_meta)}\n")
     report_lines.append(f"- **Integrity Status**: {'PASS - 100% ID Match (25,331 images match exactly)' if len(missing_in_zip) == 0 else 'WARNING - Mismatched IDs'}\n\n")
 
-    # 5. Overlap with Existing HAM10000 Dataset
     print("\n[Step 5/6] Checking overlap with HAM10000 dataset...")
     ham_ids = set()
     ham_meta = HAM_DIR / "HAM10000_metadata.csv"
@@ -156,7 +141,6 @@ def run_validation():
         ham_ids = set(df_ham['image_id'])
         print(f"  - HAM10000 metadata images: {len(ham_ids)}")
     else:
-        # Fallback to file count in parts
         for part in ["HAM10000_images_part_1", "HAM10000_images_part_2"]:
             p = HAM_DIR / part
             if p.exists():
@@ -172,7 +156,6 @@ def run_validation():
     report_lines.append(f"- **New Non-HAM10000 images in ISIC 2019**: {len(gt_ids) - overlap_count}\n")
     report_lines.append("> [!CAUTION]\n> HAM10000 is directly incorporated into the ISIC 2019 challenge. Therefore, images must **NOT** be counted twice or merged naively. Models trained on ISIC 2019 and evaluated on HAM10000 test splits must strictly observe dataset boundary rules.\n\n")
 
-    # 6. Class Taxonomy Mapping
     report_lines.append("## 6. Class Taxonomy & Mapping Strategy\n")
     report_lines.append("| HAM10000 (7 Classes) | ISIC 2019 (8 Classes) | Handling in DermaAgent |\n|---|---|---|\n")
     report_lines.append("| `akiec` | `AK` | Mapped as Actinic Keratosis; models retain their respective mappings |\n")
@@ -184,7 +167,6 @@ def run_validation():
     report_lines.append("| `vasc` | `VASC` | Exact match |\n")
     report_lines.append("| *N/A* | `SCC` | **Squamous Cell Carcinoma** added as separate 8th class |\n\n")
 
-    # Save report
     report_path = RESULTS_DIR / "isic2019_dataset_validation_report.md"
     with open(report_path, "w", encoding="utf-8") as f:
         f.writelines(report_lines)

@@ -1,9 +1,3 @@
-"""
-DermaAgent - Main Flask Web Application
-Serves the multimodal skin screening web interface, REST API endpoints,
-Grad-CAM overlays, FAISS RAG explanations, follow-up refinement, and history persistence.
-"""
-
 import io
 import os
 import re
@@ -59,14 +53,11 @@ app = Flask(
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "").strip() or secrets.token_urlsafe(32)
 
-
 def _get_media_serializer():
     return URLSafeTimedSerializer(app.config["SECRET_KEY"], salt="dermaagent-media")
 
-
 def _sign_media_token(kind, filename):
     return _get_media_serializer().dumps({"kind": kind, "filename": filename})
-
 
 def _verify_media_token(token, kind, filename, max_age=3600):
     if not token:
@@ -77,9 +68,7 @@ def _verify_media_token(token, kind, filename, max_age=3600):
     except (BadSignature, SignatureExpired):
         return False
 
-
 def validate_image(file_storage, max_size=MAX_FILE_SIZE):
-    """Validate uploaded image extension, size limits, dimensions, and PIL integrity."""
     if file_storage is None or not hasattr(file_storage, "filename"):
         return False, "No file provided in request.", ""
 
@@ -123,14 +112,12 @@ def validate_image(file_storage, max_size=MAX_FILE_SIZE):
 
     return True, None, extension
 
-
 @app.errorhandler(413)
 def handle_file_too_large(_err):
     return jsonify({
         "status": "error",
         "error": f"Uploaded file exceeds maximum allowed size of {MAX_UPLOAD_MB} MB.",
     }), 413
-
 
 @app.after_request
 def add_security_and_cors_headers(response):
@@ -152,20 +139,16 @@ def add_security_and_cors_headers(response):
         response.headers["Cache-Control"] = "private, no-store, no-cache, must-revalidate, max-age=0"
     return response
 
-
 @app.route("/", methods=["GET"])
 def index():
     return render_template("index.html")
-
 
 @app.route("/about", methods=["GET"])
 def about():
     return render_template("about.html")
 
-
 @app.route("/api/health", methods=["GET"])
 def health_check():
-    """Return service status, HAM10000 model, expandable registry, RAG FAISS index, and DB status."""
     skin_model = PROJECT_ROOT / "model" / "skin_model.pth"
     ham_fallback = PROJECT_ROOT / "model" / "real_skin_disease_model.pth"
 
@@ -186,10 +169,8 @@ def health_check():
         "database": db.health_status(),
     }), 200
 
-
 @app.route("/api/predict", methods=["POST"])
 def handle_prediction():
-    """Run multimodal screening, image quality gating, RAG retrieval, Grad-CAM, and DB save."""
     if "image" not in request.files:
         return jsonify({
             "status": "error",
@@ -286,10 +267,8 @@ def handle_prediction():
             "error": "An internal error occurred while analyzing the image.",
         }), 500
 
-
 @app.route("/api/followup", methods=["POST"])
 def handle_followup():
-    """Re-run screening fusion and explanation using follow-up answers for an existing session."""
     payload = request.get_json(silent=True) or {}
     screening_id = payload.get("screening_id")
     followup_answers = payload.get("followup_answers") or {}
@@ -364,10 +343,8 @@ def handle_followup():
         print(f"[ERROR] Follow-up failed: {err}")
         return jsonify({"status": "error", "error": "Could not update screening with follow-up answers."}), 500
 
-
 @app.route("/api/ask", methods=["POST"])
 def handle_rag_question():
-    """Answer additional user questions about the predicted skin condition via RAG."""
     payload = request.get_json(silent=True) or {}
     question = str(payload.get("question", "")).strip()
     screening_id = payload.get("screening_id")
@@ -400,10 +377,8 @@ def handle_rag_question():
         print(f"[ERROR] RAG Q&A failed: {err}")
         return jsonify({"status": "error", "error": "Could not generate an answer right now."}), 500
 
-
 @app.route("/api/history", methods=["GET"])
 def get_history():
-    """Return recent saved screening records."""
     limit = request.args.get("limit", default=20, type=int)
     db = get_database()
     records = db.get_recent_screenings(limit=limit)
@@ -412,7 +387,6 @@ def get_history():
         "records": records,
         "storage": db.health_status(),
     }), 200
-
 
 @app.route("/uploads/<filename>", methods=["GET"])
 def serve_upload(filename):
@@ -423,7 +397,6 @@ def serve_upload(filename):
         return jsonify({"status": "error", "error": "Unauthorized access to uploaded image."}), 403
     return send_from_directory(UPLOADS_DIR, filename)
 
-
 @app.route("/gradcam/<filename>", methods=["GET"])
 def serve_gradcam(filename):
     if not SAFE_FILENAME_RE.match(filename) or ".." in filename:
@@ -433,9 +406,7 @@ def serve_gradcam(filename):
         return jsonify({"status": "error", "error": "Unauthorized access to Grad-CAM image."}), 403
     return send_from_directory(GRADCAM_DIR, filename)
 
-
 def wait_and_open_browser(port=5000):
-    """Poll /api/health until Flask is ready, then open browser."""
     for _ in range(30):
         time.sleep(0.5)
         try:
@@ -445,7 +416,6 @@ def wait_and_open_browser(port=5000):
                     return
         except Exception:
             pass
-
 
 if __name__ == "__main__":
     host = os.environ.get("HOST", "127.0.0.1")

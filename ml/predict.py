@@ -1,9 +1,3 @@
-"""
-DermaAgent - Standalone Image Inference Script
-Runs ResNet18 prediction, confidence calibration, entropy uncertainty scoring,
-multi-agent orchestration, and Grad-CAM lookup for a skin lesion image.
-"""
-
 from pathlib import Path
 import sys
 import torch
@@ -45,12 +39,10 @@ image_transform = transforms.Compose([
     transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
 ])
 
-
 def create_model():
     model = models.resnet18(weights=None)
     model.fc = nn.Linear(model.fc.in_features, len(CLASS_NAMES))
     return model
-
 
 def load_model():
     model_path = PRIMARY_MODEL_PATH if PRIMARY_MODEL_PATH.exists() else FALLBACK_MODEL_PATH
@@ -69,12 +61,10 @@ def load_model():
     model.eval()
     return model
 
-
 def find_gradcam(image_path):
     image_name = Path(image_path).stem
     matching = list(GRADCAM_DIR.glob(f"gradcam_*_{image_name}.jpg"))
     return matching[0] if matching else None
-
 
 def predict(image_path):
     image_path = Path(image_path)
@@ -118,7 +108,6 @@ def predict(image_path):
     agent_response = orchestrator.run(prediction_result, uncertainty_result, str(gradcam_path))
     agent_response["image_path"] = str(image_path)
     return agent_response
-
 
 if __name__ == "__main__":
     image_files = list(TEST_DIR.rglob("*.jpg"))

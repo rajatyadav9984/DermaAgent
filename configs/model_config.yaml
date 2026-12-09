@@ -1,4 +1,3 @@
-# DermaAgent - Model Architecture & Inference Configuration
 models:
   ham10000_resnet18:
     architecture: "resnet18"

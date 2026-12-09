@@ -1,10 +1,3 @@
-"""
-DermaAgent - Multimodal Model Evaluation Script
-Evaluates MultimodalDermaModel on the 1,201 test dataset images + paired symptoms,
-computes Accuracy, Precision, Recall, F1-Score, Classification Report,
-and plots the Confusion Matrix.
-"""
-
 from pathlib import Path
 import os
 import sys
@@ -23,11 +16,9 @@ from sklearn.metrics import (
     classification_report
 )
 
-# Ensure UTF-8 console output on Windows
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
-# Import project modules
 ML_DIR = Path(__file__).resolve().parent
 
 if str(ML_DIR) not in sys.path:
@@ -36,7 +27,6 @@ if str(ML_DIR) not in sys.path:
 from multimodal_model import MultimodalDermaModel
 from multimodal_dataloader import get_multimodal_dataloaders
 
-# Configuration
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = PROJECT_ROOT / "model" / "multimodal_skin_disease_model.pth"
@@ -52,7 +42,6 @@ def evaluate_multimodal_model():
     if not MODEL_PATH.exists():
         raise FileNotFoundError(f"Model file not found at {MODEL_PATH}")
 
-    # Load Model Architecture & Checkpoint
     model = MultimodalDermaModel()
     checkpoint = torch.load(MODEL_PATH, map_location=DEVICE)
     model.load_state_dict(checkpoint["model_state_dict"])
@@ -61,7 +50,6 @@ def evaluate_multimodal_model():
 
     print("[SUCCESS] Trained Multimodal Model loaded successfully!")
 
-    # Get Test DataLoader
     _, _, test_loader = get_multimodal_dataloaders(batch_size=32)
     print(f"[INFO] Test dataset batches: {len(test_loader)}")
 
@@ -84,13 +72,11 @@ def evaluate_multimodal_model():
     all_predictions = np.array(all_predictions)
     all_labels = np.array(all_labels)
 
-    # Compute Metrics
     accuracy = accuracy_score(all_labels, all_predictions)
     precision = precision_score(all_labels, all_predictions, average="weighted", zero_division=0)
     recall = recall_score(all_labels, all_predictions, average="weighted", zero_division=0)
     f1 = f1_score(all_labels, all_predictions, average="weighted", zero_division=0)
 
-    # Display Results
     print("\n" + "=" * 60)
     print("EVALUATION RESULTS")
     print("=" * 60)
@@ -99,20 +85,17 @@ def evaluate_multimodal_model():
     print(f"Recall    : {recall * 100:.2f}%")
     print(f"F1 Score  : {f1 * 100:.2f}%")
 
-    # Classification Report
     print("\n" + "=" * 60)
     print("CLASSIFICATION REPORT")
     print("=" * 60)
     print(classification_report(all_labels, all_predictions, target_names=CLASSES, zero_division=0))
 
-    # Confusion Matrix
     cm = confusion_matrix(all_labels, all_predictions)
     print("\n" + "=" * 60)
     print("CONFUSION MATRIX")
     print("=" * 60)
     print(cm)
 
-    # Save Confusion Matrix Plot
     save_dirs = [PROJECT_ROOT / "model", PROJECT_ROOT / "results"]
     for s_dir in save_dirs:
         s_dir.mkdir(parents=True, exist_ok=True)
@@ -141,7 +124,6 @@ def evaluate_multimodal_model():
     print("[SUCCESS] Model evaluation complete!")
     print(f"[SUCCESS] Confusion matrix saved to: {out_path_1}")
     print("=" * 60)
-
 
 if __name__ == "__main__":
     evaluate_multimodal_model()

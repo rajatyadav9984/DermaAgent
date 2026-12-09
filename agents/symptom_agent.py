@@ -1,10 +1,3 @@
-"""
-DermaAgent - Symptom Analysis Agent
-Normalizes user-reported symptoms and optional free-text descriptions into
-structured clinical context features, evaluates sun-exposure/body-area context,
-and computes symptom compatibility scores for multimodal fusion.
-"""
-
 import re
 
 SYMPTOM_SYNONYMS = {
@@ -24,7 +17,6 @@ ALARM_SYMPTOMS = {"bleeding", "change_in_size", "change_in_color", "crusting"}
 
 SUN_EXPOSED_AREAS = {"face", "scalp", "neck", "chest", "back", "arm", "hand", "ear"}
 
-# Lightweight clinical compatibility weights between symptoms and lesion categories
 CONDITION_SYMPTOM_PROFILES = {
     "MEL": {"change_in_size": 0.9, "change_in_color": 0.9, "bleeding": 0.7, "itching": 0.5, "crusting": 0.5},
     "NV": {"itching": 0.2, "redness": 0.1},
@@ -35,9 +27,7 @@ CONDITION_SYMPTOM_PROFILES = {
     "VASC": {"bleeding": 0.55, "redness": 0.7, "swelling": 0.4},
 }
 
-
 class SymptomAgent:
-    """Extracts and normalizes multimodal symptom and patient-context features."""
 
     def __init__(self):
         self.name = "SymptomAgent"
@@ -95,13 +85,9 @@ class SymptomAgent:
         return scores
 
     def process(self, symptoms=None, duration=None, body_area=None, description=None, followup_answers=None):
-        """
-        Normalize symptom list and optional text description into structured features.
-        """
         raw_symptoms = list(symptoms or [])
         followup_answers = followup_answers or {}
 
-        # Merge follow-up answers if provided
         if not duration and followup_answers.get("duration"):
             duration = followup_answers.get("duration")
         if not body_area and followup_answers.get("body_area"):
@@ -154,7 +140,6 @@ class SymptomAgent:
             "compatibility_scores": compatibility,
             "context_completeness": round(provided_fields / 4.0, 2),
         }
-
 
 if __name__ == "__main__":
     agent = SymptomAgent()

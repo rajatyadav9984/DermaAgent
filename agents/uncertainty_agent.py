@@ -1,9 +1,3 @@
-"""
-DermaAgent - Uncertainty Assessment Agent
-Evaluates predictive Shannon entropy, normalized entropy, and top-2 probability
-margin to identify weak or ambiguous evidence and trigger follow-up questions.
-"""
-
 from pathlib import Path
 import sys
 import torch
@@ -18,19 +12,13 @@ if str(ML_DIR) not in sys.path:
 
 from uncertainty import calculate_entropy, normalize_entropy, get_uncertainty_level
 
-
 class UncertaintyAgent:
-    """Computes predictive uncertainty, ambiguity margin, and reliability advisory."""
 
     def __init__(self, margin_threshold=20.0):
         self.name = "UncertaintyAgent"
         self.margin_threshold = margin_threshold
 
     def process(self, probabilities=None, num_classes=7, top3=None, multimodal_alignment=None, image_quality=None):
-        """
-        Compute entropy, top-2 margin, ambiguity flag, and reliability advisory.
-        Accepts either a PyTorch probability tensor or precomputed top3 list.
-        """
         if probabilities is not None:
             entropy_t = calculate_entropy(probabilities)
             norm_t = normalize_entropy(entropy_t, num_classes=num_classes)
@@ -54,7 +42,6 @@ class UncertaintyAgent:
         has_mismatch = (multimodal_alignment == "Mismatch")
         poor_image = bool(image_quality and image_quality.get("is_acceptable") is False)
 
-        # Escalate uncertainty level if visual & symptom signals conflict or image is poor
         if (has_mismatch or poor_image) and uncertainty_level == "Low":
             uncertainty_level = "Moderate"
 
@@ -80,7 +67,6 @@ class UncertaintyAgent:
             "uncertainty_level": uncertainty_level,
             "advisory": advisory,
         }
-
 
 if __name__ == "__main__":
     agent = UncertaintyAgent()

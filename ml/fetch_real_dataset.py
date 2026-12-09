@@ -1,10 +1,3 @@
-"""
-DermaAgent - Direct Real Skin Disease Dataset Loader
-Fetches real skin disease images and labels automatically via HuggingFace / Open Repositories
-without requiring Kaggle tokens, organizes them into dataset/train, val, test,
-and updates symptoms metadata for multimodal training.
-"""
-
 import os
 import sys
 import shutil
@@ -13,7 +6,6 @@ from pathlib import Path
 from PIL import Image
 from sklearn.model_selection import train_test_split
 
-# Ensure UTF-8 console output on Windows
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -41,7 +33,6 @@ def fetch_and_prepare():
         from datasets import load_dataset
         print("[INFO] Fetching real skin dataset from HuggingFace Hub...")
         
-        # Load open skin lesion dataset
         ds = load_dataset("Nagabu/HAM10000", trust_remote_code=True)
         print(f"[INFO] Dataset splits loaded: {list(ds.keys())}")
         
@@ -50,7 +41,6 @@ def fetch_and_prepare():
         total_items = len(dataset_items)
         print(f"[INFO] Total images in dataset: {total_items}")
 
-        # Limit count for quick training setup if large, or process all
         records = []
         img_idx = 1
 
@@ -82,7 +72,6 @@ def fetch_and_prepare():
 
         print(f"[INFO] Total valid images retrieved: {len(records)}")
 
-        # Train/Val/Test Split (70% train, 15% val, 15% test)
         df = pd.DataFrame(records)
         train_df, test_df = train_test_split(df, test_size=0.3, stratify=df['label'], random_state=42)
         val_df, test_df = train_test_split(test_df, test_size=0.5, stratify=test_df['label'], random_state=42)
@@ -93,7 +82,6 @@ def fetch_and_prepare():
 
         full_df = pd.concat([train_df, val_df, test_df], ignore_index=True)
 
-        # Save images to dataset/train/<cls>, val/<cls>, test/<cls>
         for _, row in full_df.iterrows():
             target_folder = DATASET_DIR / row['split'] / row['label']
             target_folder.mkdir(parents=True, exist_ok=True)
